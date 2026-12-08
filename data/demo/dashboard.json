@@ -1,0 +1,49 @@
+{
+  "stats": [
+    { "key": "pending", "label": "Pending", "excomLabel": "Awaiting review", "value": 12, "delta": "+2", "color": "#F4B344" },
+    { "key": "revision", "label": "Revision", "excomLabel": "In revision", "value": 4, "delta": "+1", "color": "#7F5EA9" },
+    { "key": "completed", "label": "Completed", "excomLabel": "Completed", "value": 30, "delta": "+5", "color": "#6E8F19" },
+    { "key": "failed", "label": "Failed", "excomLabel": "Failed", "value": 1, "delta": "+0", "color": "#DC2626" }
+  ],
+  "member": {
+    "subtitle": "Ticket progress, notifications, and your upcoming deadlines",
+    "messages": [
+      { "ticketId": "t1", "title": "Proposal sponsor", "reply": "Tolong lengkapi anggaran.", "from": "Nama Excom", "status": "revision", "time": "2 hours ago" },
+      { "ticketId": "t2", "title": "Rundown acara", "reply": "Sudah sesuai, disetujui.", "from": "Nama Excom", "status": "completed", "time": "5 hours ago" },
+      { "ticketId": "t4", "title": "Izin sakit", "reply": "Semoga lekas sembuh.", "from": "Nama Excom", "status": "completed", "time": "1 day ago" },
+      { "ticketId": "t3", "title": "Poster final", "reply": "Belum sesuai guideline, ditutup.", "from": "Nama Excom", "status": "failed", "time": "2 days ago" },
+      { "ticketId": "t7", "title": "Permintaan dana", "reply": "Kami cek dulu, mohon ditunggu.", "from": "Nama Excom", "status": "pending", "time": "3 days ago" }
+    ],
+    "notifications": [
+      { "title": "Revision requested", "text": "Proposal sponsor, from Nama Excom", "time": "2 hours ago", "unread": true },
+      { "title": "Ticket approved", "text": "Rundown acara, from Nama Excom", "time": "5 hours ago", "unread": true },
+      { "title": "Deadline in 4 days", "text": "Proposal sponsor, due 8 Dec", "time": "1 day ago", "unread": false },
+      { "title": "Added to an event", "text": "BSSC Tech Talk, Event division", "time": "1 day ago", "unread": false }
+    ]
+  },
+  "excom": {
+    "subtitle": "Review queue, active events, and deadlines across all teams",
+    "queue": [
+      { "ticketId": "t1", "initials": "PK", "title": "Proposal sponsor", "meta": "Team Partnership & KR, BSSC Tech Talk", "type": "Approval", "time": "2 hours ago" },
+      { "ticketId": "t2", "initials": "ES", "title": "Rundown acara", "meta": "Team Event & SPK, BSSC Tech Talk", "type": "Approval", "time": "5 hours ago" },
+      { "ticketId": "t3", "initials": "PD", "title": "Poster final", "meta": "Team Pubdoc & AnD, BSSC Tech Talk", "type": "Approval", "time": "1 day ago" },
+      { "ticketId": "t5", "initials": "NA", "title": "Tidak bisa hadir rapat", "meta": "Nama Anggota 5, Internal Gathering", "type": "Absence", "time": "2 days ago" },
+      { "ticketId": "t6", "initials": "NA", "title": "Pertanyaan anggaran", "meta": "Nama Anggota 7, General", "type": "Question", "time": "3 days ago" }
+    ],
+    "activeEvents": [
+      { "eventId": "e2", "title": "Internal Gathering", "meta": "PM Nama PM, 3 divisions", "due": "Due 15 Dec" },
+      { "eventId": "e1", "title": "BSSC Tech Talk", "meta": "PM Nama PM, 3 divisions", "due": "Due 20 Dec" },
+      { "eventId": "e3", "title": "Charity Run", "meta": "PM Nama PM, 3 divisions", "due": "Due 10 Jan" },
+      { "eventId": "e7", "title": "Art Workshop", "meta": "PM Nama PM, 3 divisions", "due": "Due 28 Jan" }
+    ]
+  },
+  "calendar": {
+    "today": 4,
+    "dots": { "8": "#F4B344", "12": "#F4B344", "15": "#7F5EA9", "20": "#7F5EA9", "24": "#F4B344" }
+  },
+  "upcoming": [
+    { "month": "DEC", "day": "08", "title": "Proposal sponsor", "meta": "Ticket, Event division", "color": "#F4B344" },
+    { "month": "DEC", "day": "12", "title": "Rundown final", "meta": "Ticket, Pubdoc & AnD", "color": "#F4B344" },
+    { "month": "DEC", "day": "20", "title": "BSSC Tech Talk", "meta": "Event deadline", "color": "#7F5EA9" }
+  ]
+}

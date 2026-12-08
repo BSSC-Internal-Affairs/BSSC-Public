@@ -1,0 +1,196 @@
+"use client";
+
+import Link from "next/link";
+import { notFound, useParams } from "next/navigation";
+import { useMemo, useState } from "react";
+import { ArrowRight, BellRing, Cake, X } from "lucide-react";
+import { useDemo } from "@/context/demo.context";
+import { fmtDate, getUpcomingBirthdays, org, schedules } from "@/lib/demo";
+import { Avatar, Badge, Card, CardHeadRow, DownloadLink, FileRow, ManagedChip, Page } from "@/components/protected/demo/ui";
+import { DeadlineCalendar } from "@/components/protected/demo/deadline-calendar";
+import { TopActions } from "@/components/protected/demo/top-actions";
+import { cn } from "@/lib/utils";
+
+export default function DivisionPage() {
+  const { division } = useParams<{ division: string }>();
+  const { canDivision, scopes } = useDemo();
+  const [alertDismissed, setAlertDismissed] = useState(false);
+
+  const div = org.divisions.find((d) => d.slug === division);
+  if (!div) notFound();
+  if (!canDivision(div.slug)) return <Page><p className="text-sm text-slate-500">You do not have access to this division.</p></Page>;
+
+  const isExternal = div.slug === "external-affairs";
+  const scope = scopes.find((s) => s.id === div.slug)!;
+  const subs = div.subdivisions.map((s) => ({ ...s, scope: scopes.find((x) => x.id === `${div.slug}/${s.slug}`)! }));
+  const stats = [
+    ["Sub-divisions", div.subdivisions.length],
+    ["Members", scope.stats?.members ?? 0],
+    ["Guidelines", scope.guidelines.length],
+    ["Templates", scope.stats?.templates ?? scope.templates.length],
+  ];
+
+  const upcomingBirthdays = useMemo(() => (isExternal ? getUpcomingBirthdays(30) : []), [isExternal]);
+  const soonBirthdays = useMemo(() => upcomingBirthdays.filter((b) => b.daysUntil <= 7), [upcomingBirthdays]);
+  const externalSchedules = useMemo(
+    () => (isExternal ? schedules.filter((s) => s.division === "external-affairs") : []),
+    [isExternal],
+  );
+
+  const countdownLabel = (days: number) =>
+    days === 0 ? "Hari ini!" : days === 1 ? "Besok" : `${days} hari lagi`;
+
+  return (
+    <Page>
+      <div className="flex items-center justify-between">
+        <div className="flex flex-col gap-1.5">
+          <div className="flex items-center gap-3">
+            <h1 className="text-[28px] leading-[34px] font-bold text-slate-900">{div.name}</h1>
+            <Badge tone="violet">Division</Badge>
+          </div>
+          <p className="text-sm text-slate-500">
+            {isExternal
+              ? "Birthday alert, schedule, guidelines, templates, and sub-divisions of External Affairs"
+              : "Guidelines, templates, and sub-divisions of this division"}
+          </p>
+        </div>
+        <div className="flex items-center gap-3">
+          <ManagedChip />
+          {isExternal && <TopActions />}
+        </div>
+      </div>
+
+      {isExternal && soonBirthdays.length > 0 && !alertDismissed && (
+        <div
+          role="status"
+          className="flex items-start gap-3.5 rounded-xl border border-[#CDBBE3] bg-[#F3EEF9] px-5 py-4"
+        >
+          <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-[#E4DAF1] text-[#593883]">
+            <BellRing className="size-[18px]" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-2">
+              <span className="text-sm font-semibold text-[#593883]">Birthday Alert</span>
+              <span className="rounded-full bg-bssc-purple px-2 py-0.5 text-[11px] font-medium text-white">
+                {soonBirthdays.length} dalam 7 hari
+              </span>
+            </div>
+            <p className="mt-1 text-sm text-slate-700">
+              {soonBirthdays
+                .map((b) => `${b.name} (${countdownLabel(b.daysUntil)}, ${fmtDate(b.nextDate, false)})`)
+                .join(" · ")}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setAlertDismissed(true)}
+            aria-label="Tutup notifikasi ulang tahun"
+            className="text-[#7F5EA9] hover:text-[#593883]"
+          >
+            <X className="size-4" />
+          </button>
+        </div>
+      )}
+
+      <div className="grid grid-cols-4 gap-4">
+        {stats.map(([l, v]) => (
+          <Card key={l as string} className="flex flex-col gap-1.5 px-5 py-[18px]">
+            <span className="text-[13px] font-medium text-slate-500">{l}</span>
+            <span className="text-[28px] leading-[34px] font-bold text-slate-900">{v}</span>
+          </Card>
+        ))}
+      </div>
+
+      <div className="flex items-start gap-6">
+        <div className="flex min-w-0 flex-1 flex-col gap-6">
+          {isExternal && (
+            <Card className="overflow-hidden">
+              <div className="flex items-center justify-between px-5 pt-[18px] pb-3.5">
+                <div className="flex items-center gap-2">
+                  <Cake className="size-4 text-bssc-purple" />
+                  <h2 className="text-base font-semibold text-slate-900">Birthday alert</h2>
+                  {upcomingBirthdays.length > 0 && (
+                    <span className="rounded-full bg-[#EDE7F6] px-2 py-0.5 text-[11px] leading-[13px] font-medium text-[#593883]">
+                      {upcomingBirthdays.length} upcoming
+                    </span>
+                  )}
+                </div>
+                <span className="text-xs text-slate-400">30 hari ke depan</span>
+              </div>
+              {upcomingBirthdays.map((b) => {
+                const isToday = b.daysUntil === 0;
+                const isSoon = b.daysUntil <= 7;
+                return (
+                  <div key={b.id} className="flex items-center gap-3.5 border-t border-slate-200 px-5 py-3.5">
+                    <Avatar name={b.name} size={36} />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2">
+                        <span className="truncate text-sm font-semibold text-slate-900">{b.name}</span>
+                        <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
+                          {b.subdivision || b.division}
+                        </span>
+                      </div>
+                      <span className="text-xs text-slate-500">
+                        {fmtDate(b.nextDate)} · {b.role}
+                      </span>
+                    </div>
+                    <span
+                      className={cn(
+                        "shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold",
+                        isToday
+                          ? "bg-[#EEF5D3] text-[#587012]"
+                          : isSoon
+                            ? "bg-[#FDF1D8] text-[#9A6410]"
+                            : "bg-slate-100 text-slate-600",
+                      )}
+                    >
+                      {countdownLabel(b.daysUntil)}
+                    </span>
+                  </div>
+                );
+              })}
+              {!upcomingBirthdays.length && (
+                <div className="border-t border-slate-200 px-5 py-6 text-center text-sm text-slate-400">
+                  Tidak ada ulang tahun dalam 30 hari ke depan.
+                </div>
+              )}
+            </Card>
+          )}
+
+          <Card className="overflow-hidden">
+            <CardHeadRow title="Division guidelines" />
+            {scope.guidelines.map((g) => (
+              <FileRow key={g.title} name={g.title} updated={g.updated} action={<Link href="/excom/guidelines" className="text-[13px] font-medium text-bssc-purple">Read</Link>} />
+            ))}
+          </Card>
+          <Card className="overflow-hidden">
+            <CardHeadRow title="Division templates" />
+            {scope.templates.map((t) => <FileRow key={t.name} name={t.name} updated={t.updated} action={<DownloadLink />} />)}
+          </Card>
+        </div>
+
+        <div className="flex w-[400px] shrink-0 flex-col gap-6">
+          {isExternal && (
+            <DeadlineCalendar
+              title="External Affairs schedule"
+              showBirthdays
+              extraSchedules={externalSchedules}
+            />
+          )}
+          <Card className="overflow-hidden">
+            <CardHeadRow title="Sub-divisions" />
+            {subs.map((s) => (
+              <div key={s.slug} className="flex items-center gap-3 border-t border-slate-200 px-5 py-4">
+                <div className="flex flex-1 flex-col gap-0.5">
+                  <span className="text-[15px] leading-[18px] font-semibold text-slate-900">{s.name}</span>
+                  <span className="text-xs text-slate-500">{s.scope.guidelines.length} guidelines, {s.scope.templates.length} templates</span>
+                </div>
+                <Link href={`/dashboard/${div.slug}/${s.slug}`} className="flex items-center gap-1 text-[13px] font-medium text-bssc-purple">Open<ArrowRight className="size-3.5" /></Link>
+              </div>
+            ))}
+          </Card>
+        </div>
+      </div>
+    </Page>
+  );
+}

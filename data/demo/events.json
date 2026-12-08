@@ -1,0 +1,160 @@
+{
+  "events": [
+    {
+      "id": "e1",
+      "title": "BSSC Tech Talk",
+      "start": "2026-12-20",
+      "end": "2026-12-21",
+      "status": "coming-soon",
+      "pm": "Nama PM",
+      "members": 12,
+      "mine": true,
+      "teams": [
+        "event-spk",
+        "pubdoc-and",
+        "partnership-kr"
+      ],
+      "about": "A talk series with industry guests about careers in tech.",
+      "pmId": "u2",
+      "kind": "general",
+      "leadership": {
+        "pm": "Nama PM",
+        "secretary": "Nama Sekretaris",
+        "treasurer": "Nama Bendahara"
+      }
+    },
+    {
+      "id": "e2",
+      "title": "Internal Gathering",
+      "start": "2026-12-04",
+      "end": "2026-12-05",
+      "status": "on-going",
+      "pm": "Nama PM",
+      "members": 12,
+      "mine": true,
+      "teams": [
+        "event-spk",
+        "pubdoc-and",
+        "partnership-kr"
+      ],
+      "about": "Year-end gathering for all BSSC members.",
+      "pmId": "u2",
+      "kind": "internal-training",
+      "leadership": {
+        "pm": "Nama PM",
+        "secretary": "Nama Sekretaris",
+        "treasurer": "Nama Bendahara"
+      }
+    },
+    {
+      "id": "e3",
+      "title": "Charity Run",
+      "start": "2027-01-10",
+      "end": "2027-01-10",
+      "status": "coming-soon",
+      "pm": "Nama PM",
+      "members": 0,
+      "mine": false,
+      "teams": [
+        "event-spk",
+        "pubdoc-and",
+        "partnership-kr"
+      ],
+      "about": "Fun run to raise funds for a local foundation.",
+      "kind": "social",
+      "leadership": {
+        "pm": "Nama PM",
+        "secretary": "Nama Sekretaris",
+        "treasurer": "Nama Bendahara"
+      }
+    },
+    {
+      "id": "e4",
+      "title": "Workshop Series",
+      "start": "2026-11-12",
+      "end": "2026-11-14",
+      "status": "finished",
+      "pm": "Nama PM",
+      "members": 0,
+      "mine": false,
+      "teams": [
+        "event-spk",
+        "pubdoc-and",
+        "partnership-kr"
+      ],
+      "about": "Three-day workshop series for new members.",
+      "kind": "general",
+      "leadership": {
+        "pm": "Nama PM",
+        "secretary": "Nama Sekretaris",
+        "treasurer": "Nama Bendahara"
+      }
+    },
+    {
+      "id": "e5",
+      "title": "Open Recruitment",
+      "start": "2026-10-01",
+      "end": "2026-10-30",
+      "status": "finished",
+      "pm": "Nama PM",
+      "members": 12,
+      "mine": true,
+      "teams": [
+        "event-spk",
+        "pubdoc-and",
+        "partnership-kr"
+      ],
+      "about": "Recruitment of the new member batch.",
+      "kind": "general",
+      "leadership": {
+        "pm": "Nama PM",
+        "secretary": "Nama Sekretaris",
+        "treasurer": "Nama Bendahara"
+      }
+    },
+    {
+      "id": "e6",
+      "title": "Seminar Kampus",
+      "start": "2026-11-28",
+      "end": "2026-11-28",
+      "status": "cancelled",
+      "pm": "Nama PM",
+      "members": 0,
+      "mine": false,
+      "teams": [
+        "event-spk",
+        "pubdoc-and",
+        "partnership-kr"
+      ],
+      "about": "Campus seminar, cancelled due to venue conflict.",
+      "kind": "national",
+      "leadership": {
+        "pm": "Nama PM",
+        "secretary": "Nama Sekretaris",
+        "treasurer": "Nama Bendahara"
+      }
+    }
+  ],
+  "eventTeams": {
+    "partnership-kr": {
+      "members": [
+        "Nama Anggota 1",
+        "Nama Anggota 2",
+        "Nama Anggota 3"
+      ]
+    },
+    "pubdoc-and": {
+      "members": [
+        "Nama Anggota 4",
+        "Nama Anggota 5"
+      ]
+    },
+    "event-spk": {
+      "members": [
+        "Nama Anggota 6",
+        "Nama Anggota 7",
+        "Nama Anggota 8"
+      ]
+    }
+  }
+}

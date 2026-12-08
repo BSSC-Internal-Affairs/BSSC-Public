@@ -1,0 +1,68 @@
+{
+  "birthdays": [
+    {
+      "id": "b1",
+      "name": "Kalyn Nathania",
+      "date": "2005-12-08",
+      "division": "External Affairs",
+      "subdivision": "Creative",
+      "role": "Staff"
+    },
+    {
+      "id": "b2",
+      "name": "Adam Pratama",
+      "date": "2006-12-10",
+      "division": "External Affairs",
+      "subdivision": "Partnership",
+      "role": "Staff"
+    },
+    {
+      "id": "b3",
+      "name": "Natasha Casey Gunawan",
+      "date": "2005-12-13",
+      "division": "EXCOM",
+      "subdivision": "",
+      "role": "EXCOM"
+    },
+    {
+      "id": "b4",
+      "name": "Shafwan",
+      "date": "2005-12-17",
+      "division": "Internal Affairs",
+      "subdivision": "ITDM",
+      "role": "Staff"
+    },
+    {
+      "id": "b5",
+      "name": "Gracia Aurelia",
+      "date": "2006-12-22",
+      "division": "External Affairs",
+      "subdivision": "Creative",
+      "role": "Senior Staff"
+    },
+    {
+      "id": "b6",
+      "name": "Kevin Wijaya",
+      "date": "2005-12-28",
+      "division": "Self Development",
+      "subdivision": "Sport",
+      "role": "Staff"
+    },
+    {
+      "id": "b7",
+      "name": "Marsya Putri",
+      "date": "2006-01-04",
+      "division": "External Affairs",
+      "subdivision": "Partnership",
+      "role": "Staff"
+    },
+    {
+      "id": "b8",
+      "name": "Evelyn Tan",
+      "date": "2005-01-15",
+      "division": "Internal Affairs",
+      "subdivision": "HRD",
+      "role": "Staff"
+    }
+  ]
+}

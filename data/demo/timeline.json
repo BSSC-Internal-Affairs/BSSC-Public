@@ -1,0 +1,234 @@
+{
+  "proposal": {
+    "general": [
+      {
+        "t": -50,
+        "a": "Sent to EXCOM",
+        "by": "team"
+      },
+      {
+        "t": -43,
+        "a": "Approved by EXCOM",
+        "by": "excom"
+      },
+      {
+        "t": -41,
+        "a": "Sent to SSO BSQ",
+        "by": "external"
+      },
+      {
+        "t": -36,
+        "a": "Approved by SSO BSQ",
+        "by": "external"
+      },
+      {
+        "t": -35,
+        "a": "Sent to SSO Kemanggisan",
+        "by": "external"
+      },
+      {
+        "t": -21,
+        "a": "Approved by SSO Kemanggisan",
+        "by": "external"
+      }
+    ],
+    "social": [
+      {
+        "t": -60,
+        "a": "Sent to EXCOM",
+        "by": "team"
+      },
+      {
+        "t": -55,
+        "a": "Approved by EXCOM",
+        "by": "excom"
+      },
+      {
+        "t": -54,
+        "a": "Sent to TFI",
+        "by": "external"
+      },
+      {
+        "t": -43,
+        "a": "Approved by TFI",
+        "by": "external"
+      },
+      {
+        "t": -41,
+        "a": "Sent to SSO BSQ",
+        "by": "external"
+      },
+      {
+        "t": -36,
+        "a": "Approved by SSO BSQ",
+        "by": "external"
+      },
+      {
+        "t": -35,
+        "a": "Sent to SSO Kemanggisan",
+        "by": "external"
+      },
+      {
+        "t": -24,
+        "a": "Approved by SSO Kemanggisan",
+        "by": "external"
+      }
+    ],
+    "national": [
+      {
+        "t": -90,
+        "a": "Sent to EXCOM",
+        "by": "team"
+      },
+      {
+        "t": -78,
+        "a": "Approved by EXCOM",
+        "by": "excom"
+      },
+      {
+        "t": -67,
+        "a": "Sent to SSO BSQ",
+        "by": "external"
+      },
+      {
+        "t": -61,
+        "a": "Approved by SSO BSQ",
+        "by": "external"
+      },
+      {
+        "t": -60,
+        "a": "Sent to SSO Kemanggisan",
+        "by": "external"
+      },
+      {
+        "t": -50,
+        "a": "Approved by SSO Kemanggisan",
+        "by": "external"
+      }
+    ],
+    "international": [
+      {
+        "t": -114,
+        "a": "Sent to EXCOM",
+        "by": "team"
+      },
+      {
+        "t": -108,
+        "a": "Approved by EXCOM",
+        "by": "excom"
+      },
+      {
+        "t": -107,
+        "a": "Sent to SSO BSQ",
+        "by": "external"
+      },
+      {
+        "t": -101,
+        "a": "Approved by SSO BSQ",
+        "by": "external"
+      },
+      {
+        "t": -100,
+        "a": "Sent to SSO Kemanggisan",
+        "by": "external"
+      },
+      {
+        "t": -90,
+        "a": "Approved by SSO Kemanggisan",
+        "by": "external"
+      }
+    ],
+    "internal-training": [
+      {
+        "t": -21,
+        "a": "Sent to EXCOM",
+        "by": "team"
+      },
+      {
+        "t": -16,
+        "a": "Approved by EXCOM",
+        "by": "excom"
+      },
+      {
+        "t": -14,
+        "a": "Sent to SSO BSQ",
+        "by": "external"
+      },
+      {
+        "t": -7,
+        "a": "Approved by SSO BSQ",
+        "by": "external"
+      }
+    ]
+  },
+  "report": {
+    "lpj": [
+      {
+        "t": 1,
+        "a": "Approved by EXCOM",
+        "by": "excom"
+      },
+      {
+        "t": 2,
+        "a": "Sent to SSO BSQ",
+        "by": "external"
+      },
+      {
+        "t": 7,
+        "a": "Approved by SSO BSQ",
+        "by": "external"
+      },
+      {
+        "t": 8,
+        "a": "Sent to SSO Kemanggisan",
+        "by": "external"
+      },
+      {
+        "t": 14,
+        "a": "Approved by SSO Kemanggisan",
+        "by": "external"
+      }
+    ],
+    "lak": [
+      {
+        "t": 1,
+        "a": "Approved by EXCOM",
+        "by": "excom"
+      },
+      {
+        "t": 2,
+        "a": "Sent to SSO BSQ",
+        "by": "external"
+      },
+      {
+        "t": 14,
+        "a": "Approved by SSO BSQ",
+        "by": "external"
+      }
+    ]
+  },
+  "publication": [
+    {
+      "t": -5,
+      "a": "Approved by Design Revision Team",
+      "by": "team"
+    },
+    {
+      "t": -3,
+      "a": "Approved by SOA",
+      "by": "external"
+    }
+  ],
+  "venue": [
+    {
+      "t": -5,
+      "a": "Approved by EXCOM",
+      "by": "excom"
+    },
+    {
+      "t": -3,
+      "a": "Approved by SSO BSQ",
+      "by": "external"
+    }
+  ]
+}

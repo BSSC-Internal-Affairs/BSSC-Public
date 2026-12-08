@@ -1,0 +1,339 @@
+{
+  "articles": [
+    {
+      "id": "a1",
+      "title": "BSSC WONDER 2026: The Golden Quest, Surpassing Limits",
+      "slug": "bssc-wonder-2026",
+      "category": "BSSC Wonder",
+      "divisionTag": "Internal Affairs / HRD",
+      "author": "BSSC",
+      "status": "published",
+      "featured": true,
+      "updated": "2026-10-15",
+      "excerpt": "",
+      "content": ""
+    },
+    {
+      "id": "a2",
+      "title": "BSSC Company Visit 2026: Echoes of Otsuka",
+      "slug": "bssc-company-visit-2026",
+      "category": "Company Visit",
+      "divisionTag": "External Affairs / Partnership",
+      "author": "BSSC",
+      "status": "published",
+      "featured": false,
+      "updated": "2026-10-15",
+      "excerpt": "",
+      "content": ""
+    },
+    {
+      "id": "a3",
+      "title": "BSSC Squarelympic 2026: Power Up! Crash the Quest",
+      "slug": "bssc-squarelympic-2026",
+      "category": "Squarelympic",
+      "divisionTag": "Self Development / Sport",
+      "author": "BSSC",
+      "status": "published",
+      "featured": false,
+      "updated": "2026-10-10",
+      "excerpt": "",
+      "content": ""
+    },
+    {
+      "id": "a4",
+      "title": "BSSC Senior Cadre Forming 2026",
+      "slug": "bssc-senior-cadre-forming-2026",
+      "category": "Senior Cadre",
+      "divisionTag": "Internal Affairs / HRD",
+      "author": "BSSC",
+      "status": "published",
+      "featured": false,
+      "updated": "2026-06-24",
+      "excerpt": "",
+      "content": ""
+    },
+    {
+      "id": "a5",
+      "title": "BSSC SHINE 2026",
+      "slug": "bssc-shine-2026",
+      "category": "BSSC Shine",
+      "divisionTag": "Self Development / Social",
+      "author": "BSSC",
+      "status": "published",
+      "featured": false,
+      "updated": "2026-06-15",
+      "excerpt": "",
+      "content": ""
+    },
+    {
+      "id": "a6",
+      "title": "Basic Design Training Program 2026",
+      "slug": "basic-design-training-program-2026",
+      "category": "Training Program",
+      "divisionTag": "Internal Affairs / HRD",
+      "author": "BSSC",
+      "status": "published",
+      "featured": true,
+      "updated": "2026-05-22",
+      "excerpt": "",
+      "content": ""
+    },
+    {
+      "id": "a7",
+      "title": "BSSC Art Workshop 2026",
+      "slug": "bssc-art-workshop-2026",
+      "category": "Art Workshop",
+      "divisionTag": "Self Development / Art",
+      "author": "BSSC",
+      "status": "published",
+      "featured": false,
+      "updated": "2026-05-08",
+      "excerpt": "",
+      "content": ""
+    },
+    {
+      "id": "a8",
+      "title": "BSSC Gathering 16th Presidency",
+      "slug": "bssc-gathering-16th-presidency",
+      "category": "Gathering",
+      "divisionTag": "Internal Affairs / HRD",
+      "author": "BSSC",
+      "status": "published",
+      "featured": false,
+      "updated": "2026-05-03",
+      "excerpt": "",
+      "content": ""
+    },
+    {
+      "id": "a9",
+      "title": "BSSC Sports Weekend 2026",
+      "slug": "bssc-sports-weekend-2026",
+      "category": "Sports Weekend",
+      "divisionTag": "Self Development / Sport",
+      "author": "BSSC",
+      "status": "published",
+      "featured": false,
+      "updated": "2026-03-11",
+      "excerpt": "",
+      "content": ""
+    },
+    {
+      "id": "a10",
+      "title": "BSSC MC Training Program 2026",
+      "slug": "bssc-mc-training-program-2026",
+      "category": "Training Program",
+      "divisionTag": "Internal Affairs / HRD",
+      "author": "BSSC",
+      "status": "published",
+      "featured": false,
+      "updated": "2026-02-25",
+      "excerpt": "",
+      "content": ""
+    }
+  ],
+  "comments": [
+    {
+      "by": "Alya",
+      "text": "Great read!",
+      "hidden": false
+    },
+    {
+      "by": "Reza",
+      "text": "Looking forward to the next one.",
+      "hidden": false
+    }
+  ],
+  "publicEvents": [
+    {
+      "id": "pe1",
+      "title": "BSSC Wonder 2026",
+      "category": "Social",
+      "date": "2026-09-05",
+      "shown": true,
+      "highlight": true
+    },
+    {
+      "id": "pe2",
+      "title": "BSSC Company Visit 2026",
+      "category": "Development",
+      "date": "2026-09-11",
+      "shown": true,
+      "highlight": true
+    },
+    {
+      "id": "pe3",
+      "title": "BSSC Squarelympic 2026",
+      "category": "Sports",
+      "date": "2026-10-10",
+      "shown": true,
+      "highlight": false
+    },
+    {
+      "id": "pe4",
+      "title": "BSSC Senior Cadre Forming 2026",
+      "category": "Development",
+      "date": "2026-06-13",
+      "shown": true,
+      "highlight": false
+    },
+    {
+      "id": "pe5",
+      "title": "BSSC Shine 2026",
+      "category": "Social",
+      "date": "2026-05-16",
+      "shown": true,
+      "highlight": false
+    },
+    {
+      "id": "pe6",
+      "title": "Basic Design Training Program 2026",
+      "category": "Development",
+      "date": "2026-05-13",
+      "shown": true,
+      "highlight": false
+    },
+    {
+      "id": "pe7",
+      "title": "BSSC Gathering 16th Presidency",
+      "category": "Social",
+      "date": "2026-05-03",
+      "shown": true,
+      "highlight": false
+    },
+    {
+      "id": "pe8",
+      "title": "BSSC Art Workshop 2026",
+      "category": "Development",
+      "date": "2026-04-25",
+      "shown": true,
+      "highlight": false
+    },
+    {
+      "id": "pe9",
+      "title": "BSSC Sports Weekend 2026",
+      "category": "Sports",
+      "date": "2026-03-07",
+      "shown": true,
+      "highlight": false
+    },
+    {
+      "id": "pe10",
+      "title": "BSSC MC Training Program 2026",
+      "category": "Development",
+      "date": "2026-02-21",
+      "shown": true,
+      "highlight": false
+    }
+  ],
+  "gallery": [
+    {
+      "id": "g1",
+      "title": "Campus Life 2026",
+      "description": "Moments from the year",
+      "photos": 24
+    },
+    {
+      "id": "g2",
+      "title": "Sport Week",
+      "description": "Matches and teams",
+      "photos": 18
+    },
+    {
+      "id": "g3",
+      "title": "Art Night",
+      "description": "Exhibition highlights",
+      "photos": 12
+    }
+  ],
+  "achievements": [
+    {
+      "id": "ac1",
+      "title": "Squarelympic 2026: Mobile Legends champion (Ayam Esport)",
+      "category": "Competition",
+      "year": 2026,
+      "rank": "1st",
+      "organizer": "BSSC"
+    },
+    {
+      "id": "ac2",
+      "title": "Squarelympic 2026: 9-ball billiards champion",
+      "category": "Competition",
+      "year": 2026,
+      "rank": "1st",
+      "organizer": "BSSC"
+    },
+    {
+      "id": "ac3",
+      "title": "Basic Design Training Program 2026: Best Visual",
+      "category": "Training Award",
+      "year": 2026,
+      "rank": "Winner",
+      "organizer": "BSSC HRD"
+    },
+    {
+      "id": "ac4",
+      "title": "MC Training Program 2026: Best Confidence",
+      "category": "Training Award",
+      "year": 2026,
+      "rank": "Winner",
+      "organizer": "BSSC HRD"
+    }
+  ],
+  "siteStats": [
+    {
+      "key": "total",
+      "label": "Award records",
+      "value": "7"
+    },
+    {
+      "key": "year",
+      "label": "Established",
+      "value": "2010"
+    },
+    {
+      "key": "partners",
+      "label": "Annual flagship events",
+      "value": "5"
+    },
+    {
+      "key": "members",
+      "label": "Current presidency",
+      "value": "16th"
+    }
+  ],
+  "badges": [],
+  "feedbacks": [
+    {
+      "id": "f1",
+      "name": "Alya Putri",
+      "email": "alya@example.com",
+      "message": "Can we join the next volunteer event?",
+      "date": "4 Dec",
+      "read": false
+    },
+    {
+      "id": "f2",
+      "name": "Reza Fahmi",
+      "email": "reza@example.com",
+      "message": "The gallery page is loading slowly on my phone.",
+      "date": "3 Dec",
+      "read": false
+    },
+    {
+      "id": "f3",
+      "name": "Dina Maharani",
+      "email": "dina@example.com",
+      "message": "We would like to discuss a partnership.",
+      "date": "2 Dec",
+      "read": false
+    },
+    {
+      "id": "f4",
+      "name": "Andi Wijaya",
+      "email": "andi@example.com",
+      "message": "Thanks for the great sport week!",
+      "date": "28 Nov",
+      "read": true
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+# node_modules di host itu punya Windows (@next/swc-win32-x64-msvc), ngga jalan
+# di image alpine. Kalau ikut ke-COPY, dia nimpa hasil `npm ci` di dalem image.
+node_modules
+.next
+
+.git
+.gitignore
+Dockerfile
+README.md
+
+# Catatan: .env sengaja TIDAK di-ignore. NEXT_PUBLIC_API_URL dibaca pas build
+# (di-inline ke bundle), jadi berkasnya harus ada di build context.

@@ -1,0 +1,222 @@
+{
+  "docs": [
+    {
+      "id": "proposal",
+      "phase": "before",
+      "name": "Event Proposal",
+      "owner": "Secretary",
+      "mandatory": true,
+      "kinds": [
+        "general",
+        "social",
+        "national",
+        "international"
+      ],
+      "about": "Mandatory for all events. The Secretary holds accountability for managing the proposal.",
+      "attachments": [
+        {
+          "id": "tor",
+          "name": "ToR (Terms of Reference)"
+        },
+        {
+          "id": "budget",
+          "name": "Budget Report / Anggaran"
+        },
+        {
+          "id": "quotation",
+          "name": "Quotation Attachments / Lampiran Kuotasi"
+        },
+        {
+          "id": "cv",
+          "name": "Speaker's CV",
+          "optional": "Required when a speaker comes from outside BSSC"
+        }
+      ],
+      "ticket": "Proposal"
+    },
+    {
+      "id": "tor-only",
+      "phase": "before",
+      "name": "Terms of Reference (ToR)",
+      "owner": "Project Manager",
+      "mandatory": true,
+      "kinds": [
+        "internal-training"
+      ],
+      "about": "Internal training does not need a proposal. The ToR is mandatory and is approved by SSO BSQ.",
+      "attachments": [],
+      "ticket": "ToR"
+    },
+    {
+      "id": "partnership",
+      "phase": "before",
+      "name": "Partnership & Media Partner Proposal",
+      "owner": "Secretary",
+      "mandatory": false,
+      "kinds": [
+        "general",
+        "social",
+        "national",
+        "international"
+      ],
+      "about": "Contents are prepared by Partnership & KR, the visual design by Pubdoc & AnD.",
+      "attachments": [],
+      "ticket": "Partnership proposal"
+    },
+    {
+      "id": "moa",
+      "phase": "before",
+      "name": "MoA (Memorandum of Agreement)",
+      "owner": "Secretary",
+      "mandatory": false,
+      "kinds": [
+        "general",
+        "social",
+        "national",
+        "international",
+        "internal-training"
+      ],
+      "about": "Formalizes the partnership between BSSC and a second party.",
+      "attachments": [],
+      "ticket": "MoA"
+    },
+    {
+      "id": "invitation",
+      "phase": "before",
+      "name": "Invitation Letter / Surat Undangan",
+      "owner": "Secretary",
+      "mandatory": false,
+      "kinds": [
+        "general",
+        "social",
+        "national",
+        "international",
+        "internal-training"
+      ],
+      "about": "Used to request the attendance of a second party such as a speaker or participant.",
+      "attachments": [],
+      "ticket": "Invitation letter"
+    },
+    {
+      "id": "lpj",
+      "phase": "after",
+      "name": "Accountability Report / LPJ",
+      "owner": "Project Manager",
+      "mandatory": true,
+      "kinds": [
+        "general",
+        "social",
+        "national",
+        "international"
+      ],
+      "about": "Official accountability report submitted for approval. After Movie or Event Recap must be sent to SSO BSQ at most H+7.",
+      "attachments": [
+        {
+          "id": "review",
+          "name": "Event Review",
+          "note": "Written in English"
+        },
+        {
+          "id": "financial",
+          "name": "Financial Report / Laporan Keuangan"
+        },
+        {
+          "id": "registration",
+          "name": "Registration Report / Laporan Registrasi"
+        },
+        {
+          "id": "attendance",
+          "name": "Attendance Report / Laporan Kehadiran"
+        },
+        {
+          "id": "sales",
+          "name": "Sales Report / Laporan Penjualan",
+          "optional": "Only for events with income"
+        },
+        {
+          "id": "paid",
+          "name": "Paid Promote Recap"
+        },
+        {
+          "id": "coverage",
+          "name": "Media Coverage Recap"
+        },
+        {
+          "id": "documentation",
+          "name": "Documentation Report / Laporan Dokumentasi"
+        },
+        {
+          "id": "kpi",
+          "name": "Key Performance Index (KPI)"
+        }
+      ],
+      "ticket": "LPJ"
+    },
+    {
+      "id": "lak",
+      "phase": "after",
+      "name": "Final Activity Report / LAK",
+      "owner": "Project Manager",
+      "mandatory": true,
+      "kinds": [
+        "internal-training"
+      ],
+      "about": "For small-scale events and activities that only need a ToR, such as internal training.",
+      "attachments": [
+        {
+          "id": "review",
+          "name": "Event Review"
+        },
+        {
+          "id": "attendance",
+          "name": "Attendance Report / Laporan Kehadiran"
+        }
+      ],
+      "ticket": "LAK"
+    }
+  ],
+  "templates": [
+    [
+      "Proposal",
+      "Proposal"
+    ],
+    [
+      "MoA",
+      "MoA"
+    ],
+    [
+      "Invitation Letter",
+      "Template Surat Undangan.docx"
+    ],
+    [
+      "LPJ",
+      "Laporan Penanggung Jawaban"
+    ],
+    [
+      "LAK",
+      "Laporan Akhir Kegiatan"
+    ],
+    [
+      "Other templates",
+      "Template BSSC 16th Presidency"
+    ]
+  ],
+  "kpi": [
+    [
+      "Manager / Senior Staff / Advisor",
+      "Project Manager"
+    ],
+    [
+      "Project Manager",
+      "Secretary and Treasurer Event"
+    ],
+    [
+      "PIC Division / EXCOM Event",
+      "Division Coordinator"
+    ],
+    [
+      "Division Coordinator",
+      "Division Staff"
+    ]
+  ]
+}

@@ -1,0 +1,167 @@
+{
+  "roles": [
+    {
+      "id": "excom",
+      "name": "Excom",
+      "builtIn": true,
+      "fixed": false,
+      "members": 2,
+      "permissions": [
+        "*"
+      ]
+    },
+    {
+      "id": "exman",
+      "name": "Exman",
+      "builtIn": false,
+      "fixed": false,
+      "members": 2,
+      "permissions": [
+        "event.create",
+        "event.update",
+        "event.assign_pm",
+        "ticket.view_all",
+        "guideline.manage",
+        "template.manage",
+        "division.view:internal-affairs",
+        "division.view:external-affairs",
+        "division.view:self-development"
+      ]
+    },
+    {
+      "id": "manager",
+      "name": "Manager",
+      "builtIn": false,
+      "fixed": false,
+      "members": 4,
+      "permissions": [
+        "event.create",
+        "event.update",
+        "ticket.view_all",
+        "division.view:internal-affairs",
+        "division.view:external-affairs",
+        "division.view:self-development"
+      ]
+    },
+    {
+      "id": "vice-manager",
+      "name": "Vice Manager",
+      "builtIn": false,
+      "fixed": false,
+      "members": 3,
+      "permissions": []
+    },
+    {
+      "id": "advisor",
+      "name": "Advisor",
+      "builtIn": false,
+      "fixed": false,
+      "members": 3,
+      "permissions": [
+        "event.update",
+        "ticket.view_all",
+        "division.view:internal-affairs",
+        "division.view:external-affairs",
+        "division.view:self-development"
+      ]
+    },
+    {
+      "id": "activist",
+      "name": "Activist",
+      "builtIn": false,
+      "fixed": false,
+      "members": 40,
+      "permissions": []
+    },
+    {
+      "id": "lead-internal-affairs",
+      "name": "Internal Affairs access",
+      "fixed": true,
+      "members": 8,
+      "permissions": [
+        "division.view:internal-affairs"
+      ]
+    },
+    {
+      "id": "lead-hrd",
+      "name": "Internal Affairs / HRD access",
+      "fixed": true,
+      "members": 3,
+      "permissions": [
+        "subdivision.view:internal-affairs/hrd"
+      ]
+    },
+    {
+      "id": "lead-itdm",
+      "name": "Internal Affairs / ITDM access",
+      "fixed": true,
+      "members": 4,
+      "permissions": [
+        "subdivision.view:internal-affairs/itdm"
+      ]
+    },
+    {
+      "id": "lead-external-affairs",
+      "name": "External Affairs access",
+      "fixed": true,
+      "members": 6,
+      "permissions": [
+        "division.view:external-affairs"
+      ]
+    },
+    {
+      "id": "lead-creative",
+      "name": "External / Creative access",
+      "fixed": true,
+      "members": 3,
+      "permissions": [
+        "subdivision.view:external-affairs/creative"
+      ]
+    },
+    {
+      "id": "lead-partnership",
+      "name": "External / Partnership access",
+      "fixed": true,
+      "members": 3,
+      "permissions": [
+        "subdivision.view:external-affairs/partnership"
+      ]
+    },
+    {
+      "id": "lead-self-development",
+      "name": "Self Development access",
+      "fixed": true,
+      "members": 5,
+      "permissions": [
+        "division.view:self-development"
+      ]
+    },
+    {
+      "id": "lead-social",
+      "name": "Self Development / Social access",
+      "fixed": true,
+      "members": 2,
+      "permissions": [
+        "subdivision.view:self-development/social"
+      ]
+    },
+    {
+      "id": "lead-sport",
+      "name": "Self Development / Sport access",
+      "fixed": true,
+      "members": 2,
+      "permissions": [
+        "subdivision.view:self-development/sport"
+      ]
+    },
+    {
+      "id": "lead-art",
+      "name": "Self Development / Art access",
+      "fixed": true,
+      "members": 1,
+      "permissions": [
+        "subdivision.view:self-development/art"
+      ]
+    }
+  ]
+}

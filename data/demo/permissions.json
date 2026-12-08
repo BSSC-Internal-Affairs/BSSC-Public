@@ -1,0 +1,110 @@
+{
+  "groups": [
+    {
+      "title": "Events",
+      "items": [
+        {
+          "key": "event.create",
+          "label": "Create events"
+        },
+        {
+          "key": "event.update",
+          "label": "Edit or cancel events"
+        },
+        {
+          "key": "event.assign_pm",
+          "label": "Assign the PM of an event"
+        }
+      ]
+    },
+    {
+      "title": "Tickets",
+      "items": [
+        {
+          "key": "ticket.view_all",
+          "label": "See every ticket"
+        },
+        {
+          "key": "ticket.review",
+          "label": "Accept or request revision"
+        }
+      ]
+    },
+    {
+      "title": "Guidelines and templates",
+      "items": [
+        {
+          "key": "guideline.manage",
+          "label": "Edit division guidelines"
+        },
+        {
+          "key": "template.manage",
+          "label": "Upload and edit templates"
+        }
+      ]
+    },
+    {
+      "title": "Division access",
+      "items": [
+        {
+          "key": "division.view:internal-affairs",
+          "label": "Open the Internal Affairs dashboard only"
+        },
+        {
+          "key": "division.view:external-affairs",
+          "label": "Open the External Affairs dashboard only"
+        },
+        {
+          "key": "division.view:self-development",
+          "label": "Open the Self Development dashboard only"
+        },
+        {
+          "key": "subdivision.view:internal-affairs/hrd",
+          "label": "Open the HRD sub-division dashboard only"
+        },
+        {
+          "key": "subdivision.view:internal-affairs/itdm",
+          "label": "Open the ITDM sub-division dashboard only"
+        },
+        {
+          "key": "subdivision.view:external-affairs/creative",
+          "label": "Open the Creative sub-division dashboard only"
+        },
+        {
+          "key": "subdivision.view:external-affairs/partnership",
+          "label": "Open the Partnership sub-division dashboard only"
+        },
+        {
+          "key": "subdivision.view:self-development/social",
+          "label": "Open the Social sub-division dashboard only"
+        },
+        {
+          "key": "subdivision.view:self-development/sport",
+          "label": "Open the Sport sub-division dashboard only"
+        },
+        {
+          "key": "subdivision.view:self-development/art",
+          "label": "Open the Art sub-division dashboard only"
+        }
+      ]
+    },
+    {
+      "title": "Website content",
+      "items": [
+        {
+          "key": "content.manage",
+          "label": "Manage Articles, Public events, Gallery, Achievements and Feedback"
+        }
+      ]
+    },
+    {
+      "title": "Roles",
+      "items": [
+        {
+          "key": "role.manage",
+          "label": "Create roles and assign them to users"
+        }
+      ]
+    }
+  ]
+}

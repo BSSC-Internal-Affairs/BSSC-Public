@@ -1,0 +1,10 @@
+{
+  "note": "Sundays and national holidays are skipped when counting H- and H+. Extend this list as needed.",
+  "dates": [
+    "2026-08-17",
+    "2026-12-25",
+    "2027-01-01",
+    "2027-05-01",
+    "2027-06-01"
+  ]
+}

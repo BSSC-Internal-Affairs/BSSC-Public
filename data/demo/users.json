@@ -1,0 +1,59 @@
+{
+  "users": [
+    {
+      "id": "u1",
+      "name": "Admin Dev",
+      "email": "admin@bssc.dev",
+      "role": "excom",
+      "team": null
+    },
+    {
+      "id": "u2",
+      "name": "Dina Maharani",
+      "email": "dina@bssc.dev",
+      "role": "manager",
+      "team": "partnership-kr",
+      "division": "internal-affairs"
+    },
+    {
+      "id": "u3",
+      "name": "Alya Putri",
+      "email": "alya@bssc.dev",
+      "role": "activist",
+      "team": "partnership-kr",
+      "division": "internal-affairs"
+    },
+    {
+      "id": "u4",
+      "name": "Reza Fahmi",
+      "email": "reza@bssc.dev",
+      "role": "activist",
+      "team": "event-spk",
+      "division": "external-affairs"
+    },
+    {
+      "id": "u5",
+      "name": "Vira Maulida",
+      "email": "vira@bssc.dev",
+      "role": "vice-manager",
+      "team": null,
+      "division": "internal-affairs"
+    },
+    {
+      "id": "u6",
+      "name": "Raka Pratama",
+      "email": "raka@bssc.dev",
+      "role": "manager",
+      "team": null,
+      "division": "external-affairs"
+    },
+    {
+      "id": "u7",
+      "name": "Salsa Nabila",
+      "email": "salsa@bssc.dev",
+      "role": "vice-manager",
+      "team": null,
+      "division": "external-affairs"
+    }
+  ]
+}

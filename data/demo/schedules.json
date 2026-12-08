@@ -1,0 +1,54 @@
+{
+  "schedules": [
+    {
+      "id": "sc1",
+      "title": "Posting Ucapan Ultah Instagram Story",
+      "date": "2026-12-08",
+      "time": "09:00",
+      "location": "Creative Group",
+      "division": "external-affairs",
+      "category": "Creative",
+      "description": "Upload desain ucapan ulang tahun anggota di IG Story BSSC."
+    },
+    {
+      "id": "sc2",
+      "title": "Weekly Sync External Affairs",
+      "date": "2026-12-10",
+      "time": "19:00",
+      "location": "Zoom Meeting",
+      "division": "external-affairs",
+      "category": "Division Meeting",
+      "description": "Evaluasi progres konten Creative dan pipeline sponsor Partnership."
+    },
+    {
+      "id": "sc3",
+      "title": "Follow-up Media Partner Tech Talk",
+      "date": "2026-12-12",
+      "time": "14:00",
+      "location": "BINUS Square Lounge",
+      "division": "external-affairs",
+      "category": "Partnership",
+      "description": "Konfirmasi MoA dan jadwal publikasi dengan media partner."
+    },
+    {
+      "id": "sc4",
+      "title": "Sesi Foto & Konten Reels Akhir Tahun",
+      "date": "2026-12-15",
+      "time": "16:00",
+      "location": "Hall BINUS Square",
+      "division": "external-affairs",
+      "category": "Creative",
+      "description": "Pengambilan footage recap kegiatan BSSC semester ini."
+    },
+    {
+      "id": "sc5",
+      "title": "Pitching Sponsor Q1 2027",
+      "date": "2026-12-19",
+      "time": "13:30",
+      "location": "Google Meet",
+      "division": "external-affairs",
+      "category": "Partnership",
+      "description": "Presentasi deck kerja sama untuk event awal tahun."
+    }
+  ]
+}

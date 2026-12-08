@@ -1,0 +1,274 @@
+{
+  "tickets": [
+    {
+      "id": "t1",
+      "title": "Proposal sponsor",
+      "type": "Approval",
+      "kind": "event",
+      "eventId": "e1",
+      "division": "Partnership & KR",
+      "owner": "Team Partnership & KR",
+      "status": "revision",
+      "deadline": "2026-12-08",
+      "updated": "2 hours ago",
+      "description": "Proposal sponsor untuk BSSC Tech Talk, berisi daftar calon sponsor, paket kerja sama, dan estimasi anggaran.",
+      "files": [
+        {
+          "name": "proposal-sponsor-v1.pdf",
+          "size": "1.2 MB"
+        },
+        {
+          "name": "anggaran.xlsx",
+          "size": "84 KB"
+        }
+      ],
+      "thread": [
+        {
+          "from": "Nama Anggota 1",
+          "label": "Team Partnership & KR",
+          "ago": "3 days ago",
+          "avatar": "AM",
+          "text": "Proposal sponsor terlampir, mohon direview.",
+          "attach": "proposal-sponsor-v1.pdf"
+        },
+        {
+          "from": "Nama Excom",
+          "label": "Excom",
+          "ago": "2 hours ago",
+          "avatar": "EX",
+          "decision": "Revision",
+          "text": "Tolong lengkapi anggaran dan tambahkan target sponsor per paket."
+        }
+      ],
+      "created": "2026-12-01"
+    },
+    {
+      "id": "t2",
+      "title": "Rundown acara",
+      "type": "Approval",
+      "kind": "event",
+      "eventId": "e1",
+      "division": "Event & SPK",
+      "owner": "Team Event & SPK",
+      "status": "completed",
+      "deadline": null,
+      "updated": "5 hours ago",
+      "description": "Rundown for Internal Gathering day 1 and day 2.",
+      "files": [
+        {
+          "name": "rundown.docx",
+          "size": "120 KB"
+        }
+      ],
+      "thread": [
+        {
+          "from": "Nama Anggota 1",
+          "text": "Rundown is ready for review.",
+          "label": "Team Event & SPK",
+          "ago": "3 days ago",
+          "avatar": "AM"
+        }
+      ],
+      "created": "2026-12-04"
+    },
+    {
+      "id": "t3",
+      "title": "Poster final",
+      "type": "Approval",
+      "kind": "event",
+      "eventId": "e1",
+      "division": "Pubdoc & AnD",
+      "owner": "Team Pubdoc & AnD",
+      "status": "pending",
+      "deadline": "2026-12-10",
+      "updated": "1 day ago",
+      "description": "Final poster for the Tech Talk.",
+      "files": [
+        {
+          "name": "poster-final.png",
+          "size": "120 KB"
+        }
+      ],
+      "thread": [
+        {
+          "from": "Nama Anggota 1",
+          "text": "Poster draft attached.",
+          "label": "Team Pubdoc & AnD",
+          "ago": "3 days ago",
+          "avatar": "AM"
+        },
+        {
+          "from": "Nama Excom",
+          "text": "Please use the new logo and larger date text.",
+          "decision": "Revision",
+          "label": "Excom",
+          "ago": "2 days ago",
+          "avatar": "EX"
+        }
+      ],
+      "created": "2026-12-01"
+    },
+    {
+      "id": "t4",
+      "title": "Izin sakit",
+      "type": "Sick leave",
+      "kind": "general",
+      "eventId": null,
+      "division": "",
+      "owner": "Nama Anggota 2",
+      "status": "completed",
+      "deadline": null,
+      "updated": "1 day ago",
+      "description": "Sick leave request for 28 to 30 November.",
+      "files": [
+        {
+          "name": "surat-dokter.pdf",
+          "size": "120 KB"
+        }
+      ],
+      "thread": [
+        {
+          "from": "Nama Anggota 1",
+          "text": "Mohon izin tidak hadir karena sakit.",
+          "label": "Member",
+          "ago": "3 days ago",
+          "avatar": "AM"
+        },
+        {
+          "from": "Nama Excom",
+          "text": "Semoga lekas sembuh.",
+          "decision": "Accepted",
+          "label": "Excom",
+          "ago": "2 days ago",
+          "avatar": "EX"
+        }
+      ],
+      "created": "2026-11-28"
+    },
+    {
+      "id": "t5",
+      "title": "Tidak bisa hadir rapat",
+      "type": "Absence",
+      "kind": "general",
+      "eventId": "e2",
+      "division": "",
+      "owner": "Nama Anggota 5",
+      "status": "pending",
+      "deadline": "2026-12-05",
+      "updated": "2 days ago",
+      "description": "Cannot attend the Friday meeting.",
+      "files": [],
+      "thread": [
+        {
+          "from": "Nama Anggota 1",
+          "text": "Ada kuliah pengganti.",
+          "label": "Member",
+          "ago": "3 days ago",
+          "avatar": "AM"
+        },
+        {
+          "from": "Nama Excom",
+          "text": "Oke, notulen akan dibagikan.",
+          "decision": "Accepted",
+          "label": "Excom",
+          "ago": "2 days ago",
+          "avatar": "EX"
+        }
+      ],
+      "created": "2026-11-24",
+      "sendTo": "internal-affairs"
+    },
+    {
+      "id": "t6",
+      "title": "Pertanyaan anggaran",
+      "type": "Question",
+      "kind": "general",
+      "eventId": null,
+      "division": "",
+      "owner": "Nama Anggota 7",
+      "status": "pending",
+      "deadline": null,
+      "updated": "3 days ago",
+      "description": "Is the budget for banners covered by the event fund?",
+      "files": [],
+      "thread": [
+        {
+          "from": "Nama Anggota 1",
+          "text": "Is the banner budget covered by the event fund?",
+          "label": "Member",
+          "ago": "3 days ago",
+          "avatar": "AM"
+        }
+      ],
+      "created": "2026-12-03",
+      "sendTo": "internal-affairs"
+    },
+    {
+      "id": "t7",
+      "title": "Permintaan dana",
+      "type": "Approval",
+      "kind": "event",
+      "eventId": "e3",
+      "division": "Event & SPK",
+      "owner": "Team Event & SPK",
+      "status": "failed",
+      "deadline": null,
+      "updated": "4 days ago",
+      "description": "Funding request for the Seminar Kampus venue.",
+      "files": [
+        {
+          "name": "rab.xlsx",
+          "size": "120 KB"
+        }
+      ],
+      "thread": [
+        {
+          "from": "Nama Anggota 1",
+          "text": "Funding request attached.",
+          "label": "Team Event & SPK",
+          "ago": "3 days ago",
+          "avatar": "AM"
+        },
+        {
+          "from": "Nama Excom",
+          "text": "Event was cancelled, request closed.",
+          "decision": "Failed",
+          "label": "Excom",
+          "ago": "2 days ago",
+          "avatar": "EX"
+        }
+      ],
+      "created": "2026-11-19"
+    },
+    {
+      "id": "t8",
+      "title": "Proposal acara",
+      "type": "Approval",
+      "kind": "event",
+      "eventId": "e1",
+      "division": "Event & SPK",
+      "owner": "Team Event & SPK",
+      "status": "pending",
+      "deadline": "2026-12-09",
+      "updated": "1 day ago",
+      "inList": false,
+      "description": "Event proposal for BSSC Tech Talk.",
+      "files": [
+        {
+          "name": "proposal-acara.pdf",
+          "size": "120 KB"
+        }
+      ],
+      "thread": [
+        {
+          "from": "Nama Anggota 1",
+          "text": "Proposal is ready for review.",
+          "label": "Team Event & SPK",
+          "ago": "3 days ago",
+          "avatar": "AM"
+        }
+      ],
+      "created": "2026-12-04"
+    }
+  ]
+}

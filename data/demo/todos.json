@@ -1,0 +1,29 @@
+{
+  "defaults": {
+    "event-spk": [
+      "Draft the rundown",
+      "Determine speakers and prepare supporting materials",
+      "Map out the venue layout",
+      "Run the briefing and training for staff"
+    ],
+    "pubdoc-and": [
+      "Design the poster and banner",
+      "Prepare the cue card MC and social media content",
+      "Plan photo and video documentation"
+    ],
+    "partnership-kr": [
+      "Write the partnership proposal contents",
+      "Prepare the registration form and entry and exit tickets",
+      "Plan the consumption"
+    ]
+  },
+  "pmSeed": {
+    "event-spk": [
+      "Final run-through with the PM"
+    ],
+    "pubdoc-and": [],
+    "partnership-kr": [
+      "Confirm the sponsor list with the PM"
+    ]
+  }
+}

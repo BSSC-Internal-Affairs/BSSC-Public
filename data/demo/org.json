@@ -1,0 +1,67 @@
+{
+  "divisions": [
+    {
+      "slug": "internal-affairs",
+      "name": "Internal Affairs",
+      "icon": "users",
+      "subdivisions": [
+        {
+          "slug": "hrd",
+          "name": "HRD"
+        },
+        {
+          "slug": "itdm",
+          "name": "ITDM"
+        }
+      ]
+    },
+    {
+      "slug": "external-affairs",
+      "name": "External Affairs",
+      "icon": "globe",
+      "subdivisions": [
+        {
+          "slug": "creative",
+          "name": "Creative"
+        },
+        {
+          "slug": "partnership",
+          "name": "Partnership"
+        }
+      ]
+    },
+    {
+      "slug": "self-development",
+      "name": "Self Development",
+      "icon": "book",
+      "subdivisions": [
+        {
+          "slug": "social",
+          "name": "Social"
+        },
+        {
+          "slug": "sport",
+          "name": "Sport"
+        },
+        {
+          "slug": "art",
+          "name": "Art"
+        }
+      ]
+    }
+  ],
+  "eventTeams": [
+    {
+      "slug": "event-spk",
+      "name": "Event & SPK"
+    },
+    {
+      "slug": "pubdoc-and",
+      "name": "Pubdoc & AnD"
+    },
+    {
+      "slug": "partnership-kr",
+      "name": "Partnership & KR"
+    }
+  ]
+}
