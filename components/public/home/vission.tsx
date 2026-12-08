@@ -61,7 +61,7 @@ export default function Vission() {
 
                             {/* Vision Statement Content */}
                             <p className="text-slate-600 leading-relaxed text-base sm:text-lg">
-                                To become an organization that upholds togetherness and respect, while developing socially aware and globally competent individuals ready to make a positive impact in 2030.
+                                To become an organization that upholds togetherness and respect, while developing socially aware and globally competent individuals ready to make a positive impact in 2028.
                             </p>
                         </div>
 

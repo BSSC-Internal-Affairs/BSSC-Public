@@ -86,11 +86,11 @@ export default function Partner() {
                 </div>
 
                 {/* Partners Interactive Grid */}
-                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-5 sm:gap-6 mb-16">
+                <div className="flex flex-wrap justify-center gap-5 sm:gap-6 mb-16">
                     {partners.map((partner) => (
                         <div
                             key={partner.id}
-                            className="group relative bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 flex flex-col items-center justify-between text-center aspect-[1/1.12] shadow-[0_8px_24px_rgba(0,0,0,0.03)] hover:shadow-[0_16px_36px_-6px_rgba(0,0,0,0.1)] transition-all duration-300 hover:-translate-y-1.5 cursor-pointer overflow-hidden"
+                            className="group relative w-[calc(50%-0.625rem)] sm:w-[calc(50%-0.75rem)] md:w-[calc(33.333%-1rem)] lg:w-[calc(20%-1.2rem)] bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 flex flex-col items-center justify-between text-center aspect-[1/1.12] shadow-[0_8px_24px_rgba(0,0,0,0.03)] hover:shadow-[0_16px_36px_-6px_rgba(0,0,0,0.1)] transition-all duration-300 hover:-translate-y-1.5 cursor-pointer overflow-hidden"
                         >
                             {/* Subtle top indicator bar */}
                             <div

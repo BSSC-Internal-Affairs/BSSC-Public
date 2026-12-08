@@ -18,7 +18,7 @@ type Record = {
     id: number;
     title: string;
     program: string;
-    type: "Competition" | "Training Award" | "Event Games" | "Boarder Recognition";
+    type: "Competition" | "Training Award" | "Event Games";
     year: number;
     date: string;
     accent: string;
@@ -109,20 +109,6 @@ const RECORDS: Record[] = [
     },
     {
         id: 6,
-        title: "Appreciation Night 2024",
-        program: "BINUS Square",
-        type: "Boarder Recognition",
-        year: 2024,
-        date: "6 Dec 2024",
-        accent: "#7F5EA9",
-        summary: "BINUS Square's annual night honoring its boarders. Six boarders won awards from BINUS Square, among them Kent Alber Fredson and Felicia Susanty, who chaired the BSSC 14th and 15th Presidency.",
-        awards: [
-            { label: "Boarders recognized", places: ["Felicia Susanty", "Kaywangi Savannah Jingga", "Kent Alber Fredson", "Hasan Kamil Fatahillah", "Adrian Marc Fedier Purnama", "Putri Lendy Kartika Sari"] },
-        ],
-        source: "https://binus.ac.id/binussquare/?p=5683",
-    },
-    {
-        id: 7,
         title: "BSSC Squarelympic 2024: Super Weekend Sport and E-sport Showdown",
         program: "Squarelympic",
         type: "Competition",

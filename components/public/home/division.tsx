@@ -6,7 +6,7 @@ export default function Division() {
         {
             title: "Self-Development Division",
             description: "Empowers boarders to discover potential, develop creative talents, foster sportsmanship, and grow social awareness.",
-            subDivisions: ["Art", "Social", "Sports"],
+            subDivisions: ["Art", "Culture", "Social", "Sports"],
             color: "yellow" as const,
         },
         {
@@ -18,7 +18,7 @@ export default function Division() {
         {
             title: "External Affairs Division",
             description: "Builds strategic partnerships, amplifies organizational presence, and crafts engaging multimedia and public branding.",
-            subDivisions: ["Creative", "Public Relations"],
+            subDivisions: ["Public Relations", "Creative Social Media"],
             color: "green" as const,
         },
     ];

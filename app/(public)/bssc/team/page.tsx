@@ -303,7 +303,7 @@ const divisions: Division[] = [
     },
     subDivisions: [
       {
-        name: "Creative Sub-division",
+        name: "Creative Social Media Sub-division",
         members: [
           {
             name: "Adam Latif Gunawan",
