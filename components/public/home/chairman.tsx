@@ -100,7 +100,7 @@ export default function Chairman() {
                                     </h4>
                                 </div>
                                 <p className="text-slate-700 italic text-[1.05rem] sm:text-[1.12rem] font-medium leading-relaxed">
-                                    &ldquo;Integritas sebuah bangsa di masa depan ditentukan oleh seberapa baik kita menjaga kebenaran informasi di masa sekarang.&rdquo;
+                                    &ldquo;Organisasi adalah tempat kita bertumbuh, belajar, dan berkembang bersama, bukan sendiri.&rdquo;
                                 </p>
                             </div>
 
@@ -112,7 +112,7 @@ export default function Chairman() {
                                     </h4>
                                 </div>
                                 <p className="text-slate-600 text-[0.96rem] sm:text-[1.02rem] leading-relaxed font-normal">
-                                    Harapan kami adalah membangun sebuah warisan digital yang tidak hanya masif secara data, namun memiliki makna yang mendalam bagi generasi mendatang. Kami mengundang seluruh elemen untuk berkolaborasi dalam menjaga marwah informasi.
+                                    Harapanku untuk BSSC sesimpel agar para anggotanya dapat terus berkembang dan mendapat suatu hal dan pengalaman baru yang dapat diingat kedepannya.
                                 </p>
 
                                 {/* Handwritten slogan accent at bottom right */}
