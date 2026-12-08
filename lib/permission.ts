@@ -1,4 +1,4 @@
-import { Calendar, Home, LucideProps, Mail, MessageSquareMore, Users } from "lucide-react";
+import { Calendar, Home, LucideProps, Mail, MessageSquareMore, ShieldCheck, Users } from "lucide-react";
 import { ForwardRefExoticComponent, RefAttributes } from "react";
 
 export enum Role {
@@ -32,6 +32,24 @@ export const Roles:string[] = Object.values(Role);
 export const Divisions:string[] = Object.values(Division);
 export const Subdivisions:string[] = Object.values(Subdivision);
 
+export const Permission = {
+  UserView: "user.view",
+  UserManage: "user.manage",
+  RoleView: "role.view",
+  RoleManage: "role.manage",
+  RoleAssign: "role.assign",
+  EventView: "event.view",
+  EventManage: "event.manage",
+  TicketCreate: "ticket.create",
+  TicketReview: "ticket.review",
+} as const;
+
+export type PermissionKey = (typeof Permission)[keyof typeof Permission];
+
+export function hasPermission(user: { permissions: string[] }, key: PermissionKey): boolean {
+  return user.permissions.includes(key);
+}
+
 export type AppRoute = {
   icon: ForwardRefExoticComponent<Omit<LucideProps, "ref"> & RefAttributes<SVGSVGElement>>;
   label: string;
@@ -40,10 +58,7 @@ export type AppRoute = {
     division: Division;
     subdivision?: Subdivision;
   }) => string;
-  allowedRoles?: Role[];
-  allowedDivisions?: Division[];
-  allowedSubdivisions?: Subdivision[];
-  public?: boolean;
+  requires?: PermissionKey;
 };
 
 export const routes: AppRoute[] = [
@@ -51,31 +66,32 @@ export const routes: AppRoute[] = [
     icon: Home,
     label: "Dashboard",
     path: ({ role }) => `/dashboard/${role}`,
-    public: true,
   },
   {
     icon: Calendar,
     label: "Events",
     path: () => "/event",
-    public: true,
   },
   {
     icon: Mail,
     label: "Tickets",
     path: () => "/ticket",
-    public: true,
   },
   {
     icon: MessageSquareMore,
     label: "Feedback",
     path: () => "/feedback",
-    public: true,
   },
   {
     icon: Users,
     label: "Members",
     path: () => "/moderation",
-    allowedSubdivisions: [Subdivision.Itdm],
-    allowedDivisions: [Division.Internal],
+    requires: Permission.UserView,
+  },
+  {
+    icon: ShieldCheck,
+    label: "Roles",
+    path: () => "/roles",
+    requires: Permission.RoleView,
   },
 ];

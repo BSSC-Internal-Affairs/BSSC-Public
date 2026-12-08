@@ -7,10 +7,6 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }
 
-// withCredentials wajib: refresh token dikirim gateway sebagai cookie HttpOnly,
-// dan tanpa flag ini axios ngga bakal ngirim balik cookie itu ke /api/auth/refresh.
-// Konsekuensinya origin frontend harus kedaftar di CORS_ALLOWED_ORIGINS-nya
-// gateway — "*" ngga boleh dibarengin credentials.
 export const api = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_URL,
   withCredentials: true,
@@ -27,13 +23,9 @@ api.interceptors.request.use((config) => {
   return config
 })
 
-// Cuman satu refresh yang boleh jalan dalam satu waktu. Gateway muter refresh
-// token-nya sekali pake (GETDEL di session store), jadi kalau ada tiga request
-// kena 401 bareng terus masing-masing manggil /refresh sendiri, dua di antaranya
-// bakal pegang token mati dan user-nya kelempar logout.
 let refreshing: Promise<string> | null = null
 
-function refreshAccessToken(): Promise<string> {
+export function refreshAccessToken(): Promise<string> {
   if (!refreshing) {
     refreshing = api
       .post("/api/auth/refresh")
@@ -53,8 +45,6 @@ function refreshAccessToken(): Promise<string> {
   return refreshing
 }
 
-// Config-nya ditandain biar satu request cuman di-retry sekali. Tanpa flag ini,
-// 401 yang emang gara-gara token dicabut bakal muter terus.
 type RetriableConfig = AxiosRequestConfig & { _retried?: boolean }
 
 api.interceptors.response.use(
@@ -63,8 +53,6 @@ api.interceptors.response.use(
     const config = error.config as RetriableConfig | undefined
     const url = config?.url ?? ""
 
-    // /login sama /refresh sengaja dilewat: 401 di situ artinya kredensial atau
-    // sesinya emang salah, bukan access token yang kedaluwarsa.
     if (
       error.response?.status !== 401 ||
       !config ||

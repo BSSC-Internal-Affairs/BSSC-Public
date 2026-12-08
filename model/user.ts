@@ -15,9 +15,11 @@ export type UserProfile = {
   email: string
 }
 
+export type SessionUser = UserProfile & {
+  permissions: string[]
+}
+
 // type UserRegister digunakan untuk menampung data user yang akan didaftarkan ~ ITDM things
-//
-//
 export type UserRegister = {
   fullname: string
   email: string

@@ -1,40 +1,28 @@
 "use client"
-import { Division, Role, routes, Subdivision } from "@/lib/permission"
+import { Division, hasPermission, Role, routes, Subdivision } from "@/lib/permission"
 import { LogOut } from "lucide-react"
 import Link from "next/link"
-import { usePathname } from "next/navigation"
-import { useUser } from "../../../context/user.context"
+import { usePathname, useRouter } from "next/navigation"
+import { logout } from "@/service/session.service"
+import { useUser, useUserContext } from "../../../context/user.context"
 
 export function Sidebar() {
   const pathname = usePathname()
+  const router = useRouter()
 
   const user = useUser()
+  const { setUser } = useUserContext()
   const { role, division, subdivision } = user
-  
-  const visibleRoutes = routes.filter(route => {
-    if (route.public) return true;
 
-    if (route.allowedRoles && !route.allowedRoles.includes(role as Role))
-      return false;
+  async function handleLogout() {
+    await logout()
+    setUser(null)
+    router.replace("/login")
+  }
 
-    switch (role as Role) {
-      case Role.Advisor:
-        return true;
-      
-      case Role.Excom:
-        return true;
-
-      case Role.Manager:
-        if (route.allowedDivisions && !route.allowedDivisions.includes(division as Division)) return false;
-
-      case Role.Senior:
-        if (route.allowedDivisions && !route.allowedDivisions.includes(division as Division)) return false;
-
-      case Role.Staff:
-        if (route.allowedDivisions && !route.allowedDivisions.includes(division as Division)) return false;
-    }
-    return true;
-  });
+  const visibleRoutes = routes.filter(
+    (route) => !route.requires || hasPermission(user, route.requires)
+  )
 
   return (
     <aside className="w-64 bg-sidebar border-r border-sidebar-border h-screen flex flex-col">
@@ -66,7 +54,7 @@ export function Sidebar() {
       </nav>
 
       <div className="p-6 border-t border-sidebar-border space-y-3">
-        <button className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sidebar-foreground hover:bg-sidebar-accent transition-colors">
+        <button onClick={handleLogout} className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sidebar-foreground hover:bg-sidebar-accent transition-colors">
           <LogOut className="w-5 h-5" />
           <span className="font-medium">Logout</span>
         </button>

@@ -13,7 +13,6 @@ export default function ModerationContainer() {
 
   function handleAddUser(newUser: UserRegister) {
     // Request to backend and give response as UserProfile
-    //registerAuth(newUser)
     createUser(newUser).then((newUser) => {
       setUsers((prevUsers) => [...prevUsers, newUser]);
     });
