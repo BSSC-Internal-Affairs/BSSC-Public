@@ -49,6 +49,15 @@ FROM deps AS build
 
 ENV NODE_ENV=production
 
+# NEXT_PUBLIC_* ditanam ke bundle pas `next build`, jadi harus dikirim waktu build:
+#   docker build --target prod --build-arg NEXT_PUBLIC_API_URL=https://api.contoh.com .
+# Nilai dari ARG ngalahin .env.local (Next ngga nimpa env yang sudah ada), jadi
+# .env.local yang isinya localhost ngga bocor ke image produksi.
+# Kalau dikosongkan (backend belum ada), halaman publik tetap jalan dan login
+# menampilkan "belum tersedia". Tidak ada lagi akun demo.
+ARG NEXT_PUBLIC_API_URL
+ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
+
 COPY . .
 
 RUN npm run build

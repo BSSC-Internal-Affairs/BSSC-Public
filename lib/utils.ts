@@ -57,8 +57,8 @@ api.interceptors.response.use(
       error.response?.status !== 401 ||
       !config ||
       config._retried ||
-      url.includes("/api/auth/login") ||
-      url.includes("/api/auth/refresh")
+      // Public auth endpoints (login, refresh, OTP, reset) answer 401 for wrong input: never try a refresh for them.
+      (url.includes("/api/auth/") && !url.includes("/api/auth/update-password"))
     ) {
       return Promise.reject(error)
     }

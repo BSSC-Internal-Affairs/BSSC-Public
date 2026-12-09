@@ -15,6 +15,21 @@
       "about": "Mandatory for all events. The Secretary holds accountability for managing the proposal.",
       "attachments": [
         {
+          "id": "proposal",
+          "name": "Proposal",
+          "note": "newly signed by SOA before it goes to SSO BSQ"
+        },
+        {
+          "id": "rundown",
+          "name": "Rundown",
+          "note": "Google Docs link"
+        },
+        {
+          "id": "denah",
+          "name": "Denah (layout)",
+          "note": "sent to SSO"
+        },
+        {
           "id": "tor",
           "name": "ToR (Terms of Reference)"
         },
@@ -28,8 +43,8 @@
         },
         {
           "id": "cv",
-          "name": "Speaker's CV",
-          "optional": "Required when a speaker comes from outside BSSC"
+          "name": "Speaker CVs",
+          "optional": "if the speaker is from outside BSSC"
         }
       ],
       "ticket": "Proposal"
@@ -44,7 +59,23 @@
         "internal-training"
       ],
       "about": "Internal training does not need a proposal. The ToR is mandatory and is approved by SSO BSQ.",
-      "attachments": [],
+      "attachments": [
+        {
+          "id": "rundown",
+          "name": "Rundown",
+          "note": "Google Docs link"
+        },
+        {
+          "id": "denah",
+          "name": "Denah (layout)",
+          "note": "sent to SSO"
+        },
+        {
+          "id": "cv",
+          "name": "Speaker CVs",
+          "optional": "if the speaker is from outside BSSC"
+        }
+      ],
       "ticket": "ToR"
     },
     {

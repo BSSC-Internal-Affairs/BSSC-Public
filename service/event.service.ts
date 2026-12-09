@@ -31,3 +31,61 @@ export async function getEventById(eventId: string): Promise<Event | null> {
 
   return res.data;
 }
+
+// --- Update, committees, members (backend /api/event/*) ---
+import { Committee, CommitteeRole, DirectoryPerson } from "@/model/event";
+
+export type EventPatch = { eventName?: string; dates?: string[]; statusId?: number; pmId?: string; kind?: string };
+
+export async function createEventFull(input: { eventName: string; dates: string[]; pmId?: string; kind?: string }): Promise<Event> {
+  const res = await api.post("/api/event", input);
+  return res.data;
+}
+
+// Secretary & Treasurer: allowed for Excom and for the event's PM.
+export async function setLeadership(eventId: string, input: { secretaryId: string; treasurerId: string }): Promise<Event> {
+  const res = await api.put(`/api/event/${eventId}/leadership`, input);
+  return res.data;
+}
+
+export async function deleteEvent(eventId: string): Promise<void> {
+  await api.delete(`/api/event/${eventId}`);
+}
+
+export async function updateEvent(eventId: string, patch: EventPatch): Promise<Event> {
+  const res = await api.patch(`/api/event/${eventId}`, patch);
+  return res.data;
+}
+
+export async function fetchEvent(eventId: string): Promise<Event> {
+  const res = await api.get(`/api/event/${eventId}`);
+  return res.data;
+}
+
+export async function listAllEvents(): Promise<Event[]> {
+  const res = await api.get("/api/event", { params: { page: 1, limit: 100 } });
+  return res.data;
+}
+
+export async function listCommittees(eventId: string): Promise<Committee[]> {
+  const res = await api.get(`/api/event/${eventId}/committees`);
+  return res.data;
+}
+
+export async function createCommittee(eventId: string, name: string): Promise<Committee> {
+  const res = await api.post(`/api/event/${eventId}/committees`, { name });
+  return res.data;
+}
+
+export async function putCommitteeMember(eventId: string, committeeId: string, userId: string, role: CommitteeRole): Promise<void> {
+  await api.put(`/api/event/${eventId}/committees/${committeeId}/members/${userId}`, { role });
+}
+
+export async function deleteCommitteeMember(eventId: string, committeeId: string, userId: string): Promise<void> {
+  await api.delete(`/api/event/${eventId}/committees/${committeeId}/members/${userId}`);
+}
+
+export async function listDirectory(): Promise<DirectoryPerson[]> {
+  const res = await api.get("/api/directory");
+  return res.data;
+}

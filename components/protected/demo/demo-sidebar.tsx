@@ -26,7 +26,7 @@ const Section = ({ children }: { children: React.ReactNode }) => (
 export function DemoSidebar() {
   const path = usePathname();
   const router = useRouter();
-  const { user, role, can, canDivision, logout } = useDemo();
+  const { user, profile, role, can, has, canDivision, logout } = useDemo();
   const is = (p: string) => path === p || path.startsWith(p + "/");
   const divisions = org.divisions.filter((d) => canDivision(d.slug));
 
@@ -57,9 +57,9 @@ export function DemoSidebar() {
           </>
         )}
 
-        {(can("role.manage") || can("guideline.manage")) && <Section>Excom</Section>}
-        {can("role.manage") && <Item href="/excom/accounts" icon={UserCog} label="Pengaturan akun" active={is("/excom/accounts")} />}
-        {can("role.manage") && <Item href="/excom/roles" icon={Shield} label="Role dan izin" active={is("/excom/roles")} />}
+        {(has("user.view") || has("role.view") || can("guideline.manage")) && <Section>Excom</Section>}
+        {has("user.view") && <Item href="/excom/accounts" icon={UserCog} label="Pengaturan akun" active={is("/excom/accounts")} />}
+        {has("role.view") && <Item href="/excom/roles" icon={Shield} label="Role dan izin" active={is("/excom/roles")} />}
         {can("guideline.manage") && <Item href="/excom/guidelines" icon={FileText} label="Guideline dan template" active={is("/excom/guidelines")} />}
       </nav>
 
@@ -69,7 +69,7 @@ export function DemoSidebar() {
             <Avatar name={user.name} size={36} />
             <div className="min-w-0 flex-1">
               <div className="truncate text-[13px] font-semibold text-slate-900">{user.name}</div>
-              <div className="truncate text-xs text-slate-500">{role?.name}</div>
+              <div className="truncate text-xs text-slate-500">{profile?.role ?? role?.name}</div>
             </div>
           </Link>
           <button title="Log out" onClick={() => { logout(); router.replace("/login"); }} className="text-slate-400 hover:text-slate-700">

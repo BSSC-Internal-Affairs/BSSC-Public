@@ -13,6 +13,9 @@ export type UserProfile = {
   isActive: boolean
   title: string
   email: string
+  roleId?: number
+  // Additional roles besides the main one (role).
+  extraRoles?: string[]
 }
 
 export type SessionUser = UserProfile & {

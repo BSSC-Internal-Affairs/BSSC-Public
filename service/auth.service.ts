@@ -29,6 +29,26 @@ export async function getMyProfile(): Promise<SessionUser> {
     isActive: profile.isActive,
     title: profile.title ?? '',
     email: profile.email,
+    roleId: typeof profile.roleId === 'number' ? profile.roleId : undefined,
+    extraRoles: Array.isArray(profile.extraRoles) ? profile.extraRoles : [],
     permissions: Array.isArray(profile.permissions) ? profile.permissions : [],
   }
+}
+
+// Forgot-password flow: request-otp -> submit-otp (returns a reset token) -> reset-password.
+export async function requestOtp(email: string): Promise<void> {
+  await api.post('/api/auth/request-otp', { email })
+}
+
+export async function submitOtp(email: string, otp: string): Promise<string> {
+  const res = await api.post('/api/auth/submit-otp', { email, otp })
+  return res.data.resetToken as string
+}
+
+export async function resetPassword(resetToken: string, newPassword: string): Promise<void> {
+  await api.post('/api/auth/reset-password', { reset_token: resetToken, new_password: newPassword })
+}
+
+export async function updatePassword(oldPassword: string, newPassword: string): Promise<void> {
+  await api.post('/api/auth/update-password', { old_password: oldPassword, new_password: newPassword })
 }

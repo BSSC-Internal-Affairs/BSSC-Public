@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 
 export default function DivisionPage() {
   const { division } = useParams<{ division: string }>();
-  const { canDivision, scopes } = useDemo();
+  const { canDivision, canSubdivision, scopes } = useDemo();
   const [alertDismissed, setAlertDismissed] = useState(false);
 
   const div = org.divisions.find((d) => d.slug === division);
@@ -22,9 +22,10 @@ export default function DivisionPage() {
 
   const isExternal = div.slug === "external-affairs";
   const scope = scopes.find((s) => s.id === div.slug)!;
-  const subs = div.subdivisions.map((s) => ({ ...s, scope: scopes.find((x) => x.id === `${div.slug}/${s.slug}`)! }));
+  // Only the sub-divisions this member may open; the others are hidden.
+  const subs = div.subdivisions.filter((s) => canSubdivision(div.slug, s.slug)).map((s) => ({ ...s, scope: scopes.find((x) => x.id === `${div.slug}/${s.slug}`)! }));
   const stats = [
-    ["Sub-divisions", div.subdivisions.length],
+    ["Sub-divisions", subs.length],
     ["Members", scope.stats?.members ?? 0],
     ["Guidelines", scope.guidelines.length],
     ["Templates", scope.stats?.templates ?? scope.templates.length],

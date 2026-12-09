@@ -1,9 +1,12 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Cake, CalendarDays, ChevronLeft, ChevronRight, Clock, MapPin, X } from "lucide-react";
-import { useDemo } from "@/context/demo.context";
+import { EventRow, toRow } from "@/lib/event-utils";
+import { listAllEvents } from "@/service/event.service";
+import { listRequests } from "@/service/request.service";
+import { RequestTicket } from "@/model/request";
 import { DemoSchedule, fmtDate, getBirthdaysInMonth } from "@/lib/demo";
 import { cn } from "@/lib/utils";
 
@@ -40,7 +43,13 @@ export function DeadlineCalendar({
   showBirthdays = false,
   extraSchedules = [],
 }: DeadlineCalendarProps) {
-  const { events, tickets } = useDemo();
+  // Real data: events from the event API and ticket deadlines from the ticket API.
+  const [events, setEvents] = useState<EventRow[]>([]);
+  const [tickets, setTickets] = useState<RequestTicket[]>([]);
+  useEffect(() => {
+    listAllEvents().then((l) => setEvents(l.map(toRow))).catch(() => setEvents([]));
+    listRequests({ limit: 100 }).then((p) => setTickets(p.items)).catch(() => setTickets([]));
+  }, []);
   const now = new Date();
   const todayIso = iso(now.getFullYear(), now.getMonth(), now.getDate());
   const [view, setView] = useState({ y: now.getFullYear(), m: now.getMonth() });
@@ -50,22 +59,19 @@ export function DeadlineCalendar({
     const list: Item[] = [
       ...events
         .filter((e) => e.status !== "cancelled")
-        .map((e) => ({
-          id: `ev-${e.id}`,
-          date: e.start,
-          title: e.title,
-          meta: "Event deadline",
-          kind: "event" as const,
-          color: PURPLE,
-          href: `/event/${e.id}`,
-        })),
+        .flatMap((e) =>
+          e.dates.map((date, i): Item => ({
+            id: `ev-${e.id}-${date}`, date, title: e.title, kind: "event", color: PURPLE, href: `/event/${e.id}`,
+            meta: e.dates.length > 1 ? `Event day ${i + 1} of ${e.dates.length}` : "Event day",
+          })),
+        ),
       ...tickets
-        .filter((t) => t.deadline && t.status !== "completed" && t.status !== "failed")
+        .filter((t) => t.deadline && (t.status === "draft" || t.status === "submitted" || t.status === "revision"))
         .map((t) => ({
           id: `tk-${t.id}`,
-          date: t.deadline as string,
+          date: t.deadline,
           title: t.title,
-          meta: `Ticket, ${t.division || "General"}`,
+          meta: `Ticket, ${t.kind === "event" ? t.eventName : t.divisionName || "General"}`,
           kind: "ticket" as const,
           color: YELLOW,
           href: `/ticket/${t.id}`,

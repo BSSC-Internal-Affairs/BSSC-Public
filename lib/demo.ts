@@ -21,7 +21,7 @@ export type DemoUser = { id: string; name: string; email: string; role: string; 
 export type EventKind = "general" | "social" | "national" | "international" | "internal-training";
 export const EVENT_KIND: Record<EventKind, string> = { general: "General event", social: "Social event (ComServ hours)", national: "National event", international: "International event", "internal-training": "Internal training" };
 export type EventStatus = "coming-soon" | "on-going" | "finished" | "cancelled";
-export type DemoEvent = { id: string; title: string; start: string; end: string; status: EventStatus; pm: string; pmId?: string; kind: EventKind; leadership: { pm: string; secretary: string; treasurer: string }; members: number; mine: boolean; teams: string[]; about: string };
+export type DemoEvent = { id: string; title: string; start: string; end: string; dates?: string[]; status: EventStatus; pm: string; pmId?: string; kind: EventKind; leadership: { pm: string; secretary: string; treasurer: string }; members: number; mine: boolean; teams: string[]; about: string };
 export type TicketStatus = "pending" | "revision" | "completed" | "failed";
 export type ThreadMessage = { from: string; label: string; ago: string; avatar: string; text: string; decision?: string; attach?: string };
 export type DemoTicket = { id: string; title: string; type: string; kind: string; eventId: string | null; division: string; owner: string; status: TicketStatus; deadline: string | null; updated: string; inList?: boolean; sendTo?: string | null; createdBy?: string; description: string; files: { name: string; size: string }[]; created: string; thread: ThreadMessage[] };
@@ -43,13 +43,34 @@ export const seed = {
   website: websiteJson,
 };
 
-export const SESSION_KEY = "bssc_demo_user";
+// Login always goes through the real API. These are only used to tidy up and to detect a missing config.
+export const API_CONFIGURED = !!process.env.NEXT_PUBLIC_API_URL;
+// Old demo logins kept the user id here; it is cleared on load and never read.
+export const LEGACY_DEMO_SESSION_KEY = "bssc_demo_user";
 
-export function demoLogin(email: string): DemoUser | null {
-  const u = seed.users.find((x) => x.email.toLowerCase() === email.trim().toLowerCase());
-  if (!u) return null;
-  try { localStorage.setItem(SESSION_KEY, u.id); } catch {}
-  return u;
+const slugify = (v: string) => v.trim().toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+
+// The API has dynamic roles; the dashboard demo has fixed ones. Map by role name.
+function demoRoleId(name: string): string {
+  const n = name.trim().toLowerCase();
+  if (n.includes("excom")) return "excom";
+  if (n.includes("exman")) return "exman";
+  if (n.includes("advisor")) return "advisor";
+  if (n.includes("vice") && n.includes("manager")) return "vice-manager";
+  if (n.includes("manager")) return "manager";
+  return "activist";
+}
+
+export function userFromProfile(p: { userid: string; fullname: string; email: string; role: string; division: string }): DemoUser {
+  const slug = slugify(p.division || "");
+  return {
+    id: p.userid,
+    name: p.fullname,
+    email: p.email,
+    role: demoRoleId(p.role),
+    team: null,
+    division: org.divisions.some((d) => d.slug === slug) ? slug : undefined,
+  };
 }
 
 export function hasPermission(role: DemoRole | undefined, perm: string) {
@@ -65,6 +86,40 @@ export function canSeeDivision(role: DemoRole | undefined, slug: string) {
 
 export function canSeeSubdivision(role: DemoRole | undefined, div: string, sub: string) {
   return hasPermission(role, `division.view:${div}`) || hasPermission(role, `subdivision.view:${div}/${sub}`);
+}
+
+// Division access from the API permissions (division.view:<slug> and subdivision.view:<slug>/<sub>).
+// The dashboard still lists its own demo sub-divisions, so map them to the real ones until it reads the org from the API.
+const API_SUB: Record<string, string> = {
+  "internal-affairs/hrd": "internal-affairs/hr",
+  "internal-affairs/itdm": "internal-affairs/itdm",
+  "external-affairs/partnership": "external-affairs/pr",
+  "external-affairs/creative": "external-affairs/csm",
+  "self-development/social": "self-development/social",
+  "self-development/sport": "self-development/sports",
+  "self-development/art": "self-development/art",
+};
+const realSub = (div: string, sub: string) => API_SUB[`${div}/${sub}`] ?? `${div}/${sub}`;
+
+// Where the signed-in member is placed (names from the API).
+export type Placement = { division: string; subdivision: string };
+
+// A sub-division is visible only through its own access: a subdivision.view grant for it (from any of the
+// member's roles), or being placed in it. division.view opens the division page but never widens this.
+// Excom holds every subdivision.view, so it sees them all.
+export function apiCanSubdivision(perms: string[], div: string, sub: string, own?: Placement) {
+  const key = realSub(div, sub);
+  if (perms.includes(`subdivision.view:${key}`)) return true;
+  return !!own?.subdivision && slugify(own.division) === div && `${div}/${slugify(own.subdivision)}` === key;
+}
+
+// A division opens for whoever holds it, holds one of its sub-divisions, or is placed in it
+// (a member placed in it only sees their own sub-division there).
+export function apiCanDivision(perms: string[], slug: string, own?: Placement) {
+  if (perms.includes(`division.view:${slug}`)) return true;
+  if (own && slugify(own.division) === slug) return true;
+  const d = org.divisions.find((x) => x.slug === slug);
+  return !!d?.subdivisions.some((s) => apiCanSubdivision(perms, slug, s.slug, own));
 }
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
