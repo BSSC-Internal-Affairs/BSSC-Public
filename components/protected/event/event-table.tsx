@@ -122,8 +122,8 @@ export default function EventTable({
                   <Link
                     href={
                       page > 1 && statusId
-                        ? `/event?status=${statusId}`
-                        : "/event"
+                        ? `/dashboard/event?status=${statusId}`
+                        : "/dashboard/event"
                     }
                   >
                     {page > 1 ? "Go to first page" : "View all events"}

@@ -17,17 +17,17 @@ export default function SubdivisionPage() {
   return (
     <Page>
       <BackCrumb items={[{ label: div.name, href: `/dashboard/${div.slug}` }, { label: sub.name }]} />
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-col gap-1.5">
           <div className="flex items-center gap-3">
-            <h1 className="text-[28px] leading-[34px] font-bold text-slate-900">{sub.name}</h1>
+            <h1 className="text-[22px] leading-7 font-bold break-words text-slate-900 sm:text-[28px] sm:leading-[34px]">{sub.name}</h1>
             <Badge tone="slate" className="text-slate-600">Sub-division of {div.name}</Badge>
           </div>
           <p className="text-sm text-slate-500">Guideline and templates for this sub-division</p>
         </div>
         <ManagedChip />
       </div>
-      <div className="flex items-start gap-6">
+      <div className="flex flex-col gap-6 xl:flex-row xl:items-start">
         <Card className="min-w-0 flex-1 overflow-hidden">
           <CardHeadRow title={scope.guidelineTitle} />
           {scope.sections.map((s) => (
@@ -39,7 +39,7 @@ export default function SubdivisionPage() {
             </div>
           ))}
         </Card>
-        <Card className="w-[420px] shrink-0 overflow-hidden">
+        <Card className="w-full shrink-0 xl:w-[420px] overflow-hidden">
           <CardHeadRow title={`${sub.name} templates`} />
           {scope.templates.map((t) => <FileRow key={t.name} name={t.name} updated={t.updated} action={<DownloadLink />} />)}
         </Card>

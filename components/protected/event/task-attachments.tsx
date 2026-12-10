@@ -124,7 +124,7 @@ function PlainAttachments({ eventId, task, writable, busy, run, onError }: {
         </div>
       )}
       {embed && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4" onClick={() => setEmbed(null)} role="dialog" aria-modal="true" aria-label={`Preview ${embed.name}`}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-3 sm:p-4" onClick={() => setEmbed(null)} role="dialog" aria-modal="true" aria-label={`Preview ${embed.name}`}>
           <div className="flex h-[85vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-2.5">
               <span className="min-w-0 truncate text-sm font-medium text-slate-900">{embed.name}</span>

@@ -27,7 +27,7 @@ export default function EventDetail({ eventId }: { eventId: string }) {
   return (
     <div className="space-y-6">
       <Button variant="ghost" asChild>
-        <Link href="/event"><ArrowLeft aria-hidden="true" />All events</Link>
+        <Link href="/dashboard/event"><ArrowLeft aria-hidden="true" />All events</Link>
       </Button>
       {error ? (
         <div role="alert" className="rounded-xl border border-border p-8 text-center">

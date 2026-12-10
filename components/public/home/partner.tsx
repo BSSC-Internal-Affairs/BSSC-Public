@@ -149,7 +149,7 @@ export default function Partner() {
 
                     <div className="relative z-10 shrink-0">
                         <Link
-                            href="/bssc/contact"
+                            href="/contact"
                             className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-2xl bg-gradient-to-r from-[#63A4D9] to-[#4588C0] text-white font-bold text-sm shadow-md shadow-[#63A4D9]/25 hover:shadow-lg hover:shadow-[#63A4D9]/40 hover:-translate-y-0.5 transition-all duration-300"
                         >
                             <span>Contact Us</span>

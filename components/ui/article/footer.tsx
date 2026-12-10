@@ -6,15 +6,15 @@ interface FooterProps {
 }
 
 const ORGANIZATION_LINKS = [
-  { label: "About Us", href: "/bssc/home" },
-  { label: "Team & Structure", href: "/bssc/team" },
-  { label: "Contact Us", href: "/bssc/contact" },
+  { label: "About Us", href: "/home" },
+  { label: "Team & Structure", href: "/team" },
+  { label: "Contact Us", href: "/contact" },
 ];
 
 const EXPLORE_LINKS = [
-  { label: "Achievements", href: "/bssc/achivement" },
-  { label: "Events & Gallery", href: "/bssc/event" },
-  { label: "Articles & Stories", href: "/bssc/article" },
+  { label: "Achievements", href: "/achivement" },
+  { label: "Events & Gallery", href: "/event" },
+  { label: "Articles & Stories", href: "/article" },
 ];
 
 const SOCIAL_LINKS = [
@@ -56,7 +56,7 @@ export default function Footer({ backgroundColor }: FooterProps) {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
           {/* Brand & Info Column */}
           <div className="lg:col-span-5 space-y-4">
-            <Link href="/bssc/home" className="inline-block">
+            <Link href="/home" className="inline-block">
               <img
                 src="/images/Logo_BSSC-BINUS_University_Color_Transparent.png"
                 alt="BINUS and BSSC logo"

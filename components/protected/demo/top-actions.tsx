@@ -25,14 +25,9 @@ type BellItem =
   | { kind: "ticket"; id: string; href: string; title: string; note: string; status: "pending" | "revision" | "completed" | "failed" }
   | { kind: "birthday"; id: string; href: string; title: string; note: string; badge: string };
 
-export function TopActions() {
-  const { user, role, tickets, can, canDivision, logout } = useDemo();
-  const router = useRouter();
-  const { open, setOpen, ref } = usePopover();
+export function useNotifications() {
+  const { user, tickets, can, canDivision } = useDemo();
   const [seen, setSeen] = useState<Set<string>>(new Set());
-  if (!user) return null;
-  const initials = user.name.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase();
-
   const canSeeExternal = canDivision("external-affairs");
   const soonBirthdays = canSeeExternal ? getUpcomingBirthdays(7) : [];
 
@@ -40,12 +35,13 @@ export function TopActions() {
   const toReview = tickets.filter(
     (t) =>
       t.status === "pending" &&
-      ((!!t.sendTo && t.sendTo === user.division && (user.role === "manager" || user.role === "vice-manager")) ||
+      ((!!t.sendTo && t.sendTo === user?.division && (user?.role === "manager" || user?.role === "vice-manager")) ||
         (can("ticket.review") && !t.sendTo)),
   );
-  const mine = tickets.filter((t) => t.createdBy === user.id && t.status !== "pending");
+  const mine = tickets.filter((t) => t.createdBy === user?.id && t.status !== "pending");
 
-  const items: BellItem[] = [
+  const items: BellItem[] = !user ? [] : [
+
     ...soonBirthdays.map((b) => ({
       kind: "birthday" as const,
       id: `bday-${b.id}`,
@@ -57,7 +53,7 @@ export function TopActions() {
     ...toReview.map((t) => ({
       kind: "ticket" as const,
       id: t.id,
-      href: `/ticket/${t.id}`,
+      href: `/dashboard/ticket/${t.id}`,
       title: t.title,
       note: "Waiting for your review",
       status: t.status,
@@ -65,7 +61,7 @@ export function TopActions() {
     ...mine.map((t) => ({
       kind: "ticket" as const,
       id: t.id,
-      href: `/ticket/${t.id}`,
+      href: `/dashboard/ticket/${t.id}`,
       title: t.title,
       note: "Update on your ticket",
       status: t.status,
@@ -73,9 +69,60 @@ export function TopActions() {
   ].slice(0, 8);
 
   const unread = items.filter((i) => !seen.has(i.id)).length;
+  return { items, seen, setSeen, unread };
+}
+
+export function NotificationList({ items, seen, setSeen, unread, onNavigate, className = "max-h-80" }: ReturnType<typeof useNotifications> & { onNavigate?: () => void; className?: string }) {
+  return (
+    <>
+      <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
+        <span className="text-sm font-semibold text-slate-900">Notifications</span>
+        {unread > 0 && (
+          <button type="button" onClick={() => setSeen(new Set(items.map((i) => i.id)))} className="text-xs font-medium text-bssc-purple">
+            Mark all read
+          </button>
+        )}
+      </div>
+      <ul className={`${className} divide-y divide-slate-100 overflow-auto`}>
+        {items.map((i) => (
+          <li key={i.id}>
+            <Link href={i.href} onClick={() => { setSeen((s) => new Set(s).add(i.id)); onNavigate?.(); }} className="flex items-start gap-2.5 px-4 py-3 hover:bg-slate-50">
+              <span className={`mt-1.5 size-2 shrink-0 rounded-full ${seen.has(i.id) ? "bg-transparent" : i.kind === "birthday" ? "bg-[#6E8F19]" : "bg-bssc-purple"}`} />
+              <span className="min-w-0 flex-1">
+                <span className="flex items-center gap-1.5 truncate text-sm font-medium text-slate-900">
+                  {i.kind === "birthday" && <Cake className="size-3.5 shrink-0 text-[#587012]" />}
+                  <span className="truncate">{i.title}</span>
+                </span>
+                <span className="text-xs text-slate-500">{i.note}</span>
+              </span>
+              {i.kind === "birthday" ? (
+                <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium ${i.badge === "Hari ini!" ? "bg-[#EEF5D3] text-[#587012]" : "bg-[#FDF1D8] text-[#9A6410]"}`}>{i.badge}</span>
+              ) : (
+                <TicketBadge status={i.status} />
+              )}
+            </Link>
+          </li>
+        ))}
+        {!items.length && <li className="px-4 py-6 text-center text-sm text-slate-400">You are all caught up.</li>}
+      </ul>
+      <Link href="/dashboard/ticket" onClick={onNavigate} className="block border-t border-slate-100 px-4 py-2.5 text-center text-[13px] font-medium text-bssc-purple hover:bg-slate-50">
+        View all tickets
+      </Link>
+    </>
+  );
+}
+
+// Desktop only: bell and profile popovers in the page header. On mobile they live in the bottom navigation.
+export function TopActions() {
+  const { user, role, can, logout } = useDemo();
+  const router = useRouter();
+  const { open, setOpen, ref } = usePopover();
+  const { items, seen, setSeen, unread } = useNotifications();
+  if (!user) return null;
+  const initials = user.name.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase();
 
   return (
-    <div ref={ref} className="relative flex gap-3">
+    <div ref={ref} className="relative hidden gap-3 lg:flex">
       <button
         type="button"
         aria-label="Notifications"
@@ -98,60 +145,7 @@ export function TopActions() {
 
       {open === "bell" && (
         <div className="absolute top-12 right-0 z-30 w-80 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg">
-          <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
-            <span className="text-sm font-semibold text-slate-900">Notifications</span>
-            {unread > 0 && (
-              <button type="button" onClick={() => setSeen(new Set(items.map((i) => i.id)))} className="text-xs font-medium text-bssc-purple">
-                Mark all read
-              </button>
-            )}
-          </div>
-          <ul className="max-h-80 divide-y divide-slate-100 overflow-auto">
-            {items.map((i) => (
-              <li key={i.id}>
-                <Link
-                  href={i.href}
-                  onClick={() => {
-                    setSeen((s) => new Set(s).add(i.id));
-                    setOpen(null);
-                  }}
-                  className="flex items-start gap-2.5 px-4 py-3 hover:bg-slate-50"
-                >
-                  <span
-                    className={`mt-1.5 size-2 shrink-0 rounded-full ${
-                      seen.has(i.id) ? "bg-transparent" : i.kind === "birthday" ? "bg-[#6E8F19]" : "bg-bssc-purple"
-                    }`}
-                  />
-                  <span className="min-w-0 flex-1">
-                    <span className="flex items-center gap-1.5 truncate text-sm font-medium text-slate-900">
-                      {i.kind === "birthday" && <Cake className="size-3.5 shrink-0 text-[#587012]" />}
-                      <span className="truncate">{i.title}</span>
-                    </span>
-                    <span className="text-xs text-slate-500">{i.note}</span>
-                  </span>
-                  {i.kind === "birthday" ? (
-                    <span
-                      className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium ${
-                        i.badge === "Hari ini!" ? "bg-[#EEF5D3] text-[#587012]" : "bg-[#FDF1D8] text-[#9A6410]"
-                      }`}
-                    >
-                      {i.badge}
-                    </span>
-                  ) : (
-                    <TicketBadge status={i.status} />
-                  )}
-                </Link>
-              </li>
-            ))}
-            {!items.length && <li className="px-4 py-6 text-center text-sm text-slate-400">You are all caught up.</li>}
-          </ul>
-          <Link
-            href="/ticket"
-            onClick={() => setOpen(null)}
-            className="block border-t border-slate-100 px-4 py-2.5 text-center text-[13px] font-medium text-bssc-purple hover:bg-slate-50"
-          >
-            View all tickets
-          </Link>
+          <NotificationList items={items} seen={seen} setSeen={setSeen} unread={unread} onNavigate={() => setOpen(null)} />
         </div>
       )}
 
@@ -162,12 +156,12 @@ export function TopActions() {
             <div className="truncate text-xs text-slate-500">{user.email}</div>
             {role && <div className="mt-1 text-xs font-medium text-[#593883]">{role.name}</div>}
           </div>
-          <Link href="/profile" onClick={() => setOpen(null)} className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50">
+          <Link href="/dashboard/profile" onClick={() => setOpen(null)} className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50">
             <UserRound className="size-4" />
             My profile
           </Link>
           {can("*") && (
-            <Link href="/excom/accounts" onClick={() => setOpen(null)} className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50">
+            <Link href="/dashboard/excom/accounts" onClick={() => setOpen(null)} className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50">
               <Settings className="size-4" />
               Account settings
             </Link>

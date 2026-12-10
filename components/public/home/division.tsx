@@ -90,7 +90,7 @@ export default function Division() {
                 {/* Bottom Callout to Team Page */}
                 <div className="flex justify-center">
                     <Link
-                        href="/bssc/team"
+                        href="/team"
                         className="group inline-flex items-center gap-3 px-7 py-3.5 rounded-2xl bg-white border border-slate-200 text-slate-800 font-bold text-sm shadow-sm hover:shadow-md hover:border-slate-300 hover:text-[#63A4D9] transition-all duration-300"
                     >
                         <span>Meet Our Full Team & Members</span>

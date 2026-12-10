@@ -274,7 +274,7 @@ export function Committee({ ev }: { ev: DemoEvent }) {
       <Card className="p-5">
         <h3 className="text-sm font-semibold text-slate-900">Executive management (EXCOM Event)</h3>
         <p className="mt-1 text-[13px] text-slate-500">Decision makers who direct and supervise the overall event. Each one oversees a division as its PIC.</p>
-        <div className="mt-4 grid grid-cols-3 gap-3">
+        <div className="mt-4 grid gap-3 sm:grid-cols-3">
           {people.map(([role, name, hint, pic]) => (
             <div key={role} className="rounded-lg border border-slate-200 p-3">
               <div className="text-[11px] font-semibold uppercase text-slate-400">{role}</div>
@@ -287,7 +287,7 @@ export function Committee({ ev }: { ev: DemoEvent }) {
       <Card className="p-5">
         <h3 className="text-sm font-semibold text-slate-900">Middle management and staff</h3>
         <p className="mt-1 text-[13px] text-slate-500">Coordinators align their division with the event objective. Staff support the tasks under the guidance of the Coordinator. EXCOM Event and the Coordinators are together called EXCOOR Event.</p>
-        <div className="mt-4 grid grid-cols-3 gap-3">
+        <div className="mt-4 grid gap-3 sm:grid-cols-3">
           {ev.teams.map((t) => {
             const list = teamMembers[`${ev.id}:${t}`] ?? [];
             const coords = list.filter((m) => m.role === "Coordinator");

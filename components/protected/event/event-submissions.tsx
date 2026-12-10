@@ -114,7 +114,7 @@ export function EventSubmissions({ eventId, eventName, tasks, start, end, canEdi
       </div>
       {error && (
         <p className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700">
-          {error}{draftTicket && <> <Link href={`/ticket/${draftTicket}`} className="font-medium underline">Open the draft ticket</Link></>}
+          {error}{draftTicket && <> <Link href={`/dashboard/ticket/${draftTicket}`} className="font-medium underline">Open the draft ticket</Link></>}
         </p>
       )}
       {form.open && (
@@ -199,7 +199,7 @@ export function EventSubmissions({ eventId, eventName, tasks, start, end, canEdi
                         </div>
                         {due(t, t.step === "forward" ? "EXCOM sends by" : "Send by")}
                         {t.step === "send" && t.requestId && (
-                          <Link href={`/ticket/${t.requestId}`} className="w-fit text-xs font-medium text-bssc-purple hover:underline">
+                          <Link href={`/dashboard/ticket/${t.requestId}`} className="w-fit text-xs font-medium text-bssc-purple hover:underline">
                             {t.requestStatus === "revision" ? "EXCOM asked for a revision: open the ticket" : t.requestStatus === "draft" ? "Open the draft ticket" : "Open ticket"}
                           </Link>
                         )}
@@ -242,7 +242,7 @@ export function EventSubmissions({ eventId, eventName, tasks, start, end, canEdi
       {!groups.length && <Card className="p-5 text-sm text-slate-400">Nothing for this phase.</Card>}
 
       {sending && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-6" onClick={() => setSending(null)} role="dialog" aria-modal="true" aria-label="Send to EXCOM">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-3 sm:p-6" onClick={() => setSending(null)} role="dialog" aria-modal="true" aria-label="Send to EXCOM">
           <div className="flex w-full max-w-lg flex-col gap-4 rounded-2xl bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
             <div>
               <h3 className="text-lg font-bold text-slate-900">Send {groupName(sending.task)} to EXCOM</h3>

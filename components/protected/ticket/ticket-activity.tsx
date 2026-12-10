@@ -26,13 +26,13 @@ export function TicketActivity() {
     <Card className="overflow-hidden">
       <div className="flex items-center justify-between px-5 pt-[18px] pb-3.5">
         <h2 className="text-base font-semibold text-slate-900">Ticket log</h2>
-        <Link href="/ticket" className="text-[13px] font-medium text-bssc-purple">View all</Link>
+        <Link href="/dashboard/ticket" className="text-[13px] font-medium text-bssc-purple">View all</Link>
       </div>
       {err && <p className="border-t border-slate-200 px-5 py-4 text-sm text-red-600" role="alert">{err}</p>}
       {!items && !err && <p className="border-t border-slate-200 px-5 py-4 text-sm text-slate-500">Loading...</p>}
       {items?.length === 0 && <p className="border-t border-slate-200 px-5 py-4 text-sm text-slate-500">No ticket activity yet.</p>}
       {items?.map((a) => (
-        <Link key={a.id} href={`/ticket/${a.ticketId}`} className="flex items-start gap-3 border-t border-slate-200 px-5 py-3.5 hover:bg-slate-50">
+        <Link key={a.id} href={`/dashboard/ticket/${a.ticketId}`} className="flex items-start gap-3 border-t border-slate-200 px-5 py-3.5 hover:bg-slate-50">
           <span className={`mt-1.5 size-2 shrink-0 rounded-full ${VERB[a.kind].dot}`} />
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
             <span className="text-sm text-slate-900">

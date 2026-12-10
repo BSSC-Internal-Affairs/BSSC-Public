@@ -9,7 +9,7 @@ import type { EventStatus, TicketStatus } from "@/lib/demo";
 // Layout tokens come straight from the Figma screens:
 // main = 40px side padding, 32 top, 40 bottom, 24 gap; title 28 bold; description 14.
 export function Page({ children, className, web }: { children: React.ReactNode; className?: string; web?: boolean }) {
-  return <div className={cn("flex w-full flex-col gap-6 px-10 pb-10", web ? "pt-10" : "pt-8", className)}>{children}</div>;
+  return <div className={cn("flex w-full min-w-0 flex-col gap-5 px-4 pb-10 sm:gap-6 sm:px-6 lg:px-10", web ? "pt-6 lg:pt-10" : "pt-5 lg:pt-8", className)}>{children}</div>;
 }
 
 export function PageHeader({ title, description, action, crumbs, badge }: {
@@ -19,7 +19,7 @@ export function PageHeader({ title, description, action, crumbs, badge }: {
   return (
     <div className="flex flex-col gap-3">
       {crumbs && (
-        <div className="text-[13px] text-slate-500">
+        <div className="truncate text-[13px] text-slate-500">
           {crumbs.map((c, i) => (
             <span key={i}>
               {i > 0 && <span className="mx-1.5">/</span>}
@@ -28,10 +28,10 @@ export function PageHeader({ title, description, action, crumbs, badge }: {
           ))}
         </div>
       )}
-      <div className="flex items-center justify-between gap-4">
-        <div className="flex flex-col gap-1">
-          <div className="flex items-center gap-3">
-            <h1 className="text-[28px] leading-[34px] font-bold text-slate-900">{title}</h1>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+        <div className="flex min-w-0 flex-col gap-1">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <h1 className="text-[22px] leading-7 font-bold break-words text-slate-900 sm:text-[28px] sm:leading-[34px]">{title}</h1>
             {badge}
           </div>
           {description && <p className="text-sm text-slate-500">{description}</p>}
@@ -92,12 +92,12 @@ export const EventBadge = ({ status }: { status: EventStatus }) => (
 
 export function Pills<T extends string>({ items, value, onChange }: { items: { key: T; label: string; count?: number }[]; value: T; onChange: (k: T) => void }) {
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-0.5 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
       {items.map((i) => {
         const on = value === i.key;
         return (
           <button key={i.key} onClick={() => onChange(i.key)}
-            className={cn("flex h-[35px] items-center gap-2 rounded-lg border px-3.5 text-sm font-medium transition",
+            className={cn("flex h-[35px] shrink-0 items-center gap-2 whitespace-nowrap rounded-lg border px-3.5 text-sm font-medium transition",
               on ? "border-[#CDBBE3] bg-[#F3EEF9] text-bssc-purple" : "border-slate-200 bg-white text-slate-500 hover:bg-slate-50")}>
             {i.label}
             {i.count !== undefined && (
@@ -114,12 +114,14 @@ export function Pills<T extends string>({ items, value, onChange }: { items: { k
 export function Table({ head, cols, children }: { head: string[]; cols?: string; children: React.ReactNode }) {
   const tpl = cols ?? `repeat(${head.length}, minmax(0, 1fr))`;
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+    <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+      <div className="min-w-[720px]">
       <div className="grid items-center gap-4 bg-slate-50 px-5 py-2.5 text-xs font-semibold text-slate-500 uppercase" style={{ gridTemplateColumns: tpl }}>
         {head.map((h) => <span key={h}>{h}</span>)}
       </div>
       <div className="[&>*]:border-t [&>*]:border-slate-200 [&>*]:px-5 [&>*]:py-3.5 [&>*]:items-center [&>*]:gap-4 [&>*]:grid" style={{ ["--cols" as string]: tpl }}>
         {children}
+      </div>
       </div>
     </div>
   );
@@ -183,10 +185,10 @@ export const BackCrumb = ({ items }: { items: { label: string; href?: string }[]
 // ---- Website management screens (Figma uses a slightly different tab / table style) ----
 export function WebTabs<T extends string>({ items, value, onChange }: { items: { key: T; label: string }[]; value: T; onChange: (k: T) => void }) {
   return (
-    <div className="flex gap-2">
+    <div className="-mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
       {items.map((i) => (
         <button key={i.key} onClick={() => onChange(i.key)}
-          className={cn("h-8 rounded-lg border px-3 text-[13px] font-medium", value === i.key ? "border-bssc-purple bg-[#F3EEF9] text-bssc-purple" : "border-slate-200 bg-white text-slate-500")}>
+          className={cn("h-8 shrink-0 whitespace-nowrap rounded-lg border px-3 text-[13px] font-medium", value === i.key ? "border-bssc-purple bg-[#F3EEF9] text-bssc-purple" : "border-slate-200 bg-white text-slate-500")}>
           {i.label}
         </button>
       ))}
@@ -196,11 +198,13 @@ export function WebTabs<T extends string>({ items, value, onChange }: { items: {
 
 export function WTable({ cols, head, children, className }: { cols: string; head: string[]; children: React.ReactNode; className?: string }) {
   return (
-    <div className={cn("overflow-hidden rounded-xl border border-slate-200 bg-white", className)}>
+    <div className={cn("overflow-x-auto rounded-xl border border-slate-200 bg-white", className)}>
+      <div className="min-w-[680px]">
       <div className="grid bg-slate-100 px-5 py-2.5 text-[11px] leading-[13px] font-semibold text-slate-500 uppercase" style={{ gridTemplateColumns: cols }}>
         {head.map((h) => <span key={h}>{h}</span>)}
       </div>
       {children}
+      </div>
     </div>
   );
 }
@@ -211,9 +215,9 @@ export const Tag = ({ tone, children }: { tone: "yellow" | "green" | "slate"; ch
   <span className={cn("inline-flex rounded-md px-2 py-[3px] text-xs leading-[15px] font-medium", TONES[tone])}>{children}</span>
 );
 export const WebHeader = ({ title, description, action }: { title: string; description: string; action?: React.ReactNode }) => (
-  <div className="flex items-center justify-between">
-    <div className="flex flex-col gap-1.5">
-      <h1 className="text-[28px] leading-[34px] font-bold text-slate-900">{title}</h1>
+  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex min-w-0 flex-col gap-1.5">
+      <h1 className="text-[22px] leading-7 font-bold text-slate-900 sm:text-[28px] sm:leading-[34px]">{title}</h1>
       <p className="text-sm text-slate-500">{description}</p>
     </div>
     {action}

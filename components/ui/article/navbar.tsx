@@ -6,12 +6,12 @@ import { useState } from "react";
 import { Menu, X } from "lucide-react";
 
 const NAV_ITEMS = [
-  { label: "Home", href: "/bssc/home" },
-  { label: "Team", href: "/bssc/team" },
-  { label: "Events", href: "/bssc/event" },
-  { label: "Articles", href: "/bssc/article" },
-  { label: "Achievements", href: "/bssc/achivement" },
-  { label: "Contact", href: "/bssc/contact" },
+  { label: "Home", href: "/home" },
+  { label: "Team", href: "/team" },
+  { label: "Events", href: "/event" },
+  { label: "Articles", href: "/article" },
+  { label: "Achievements", href: "/achivement" },
+  { label: "Contact", href: "/contact" },
 ];
 
 export default function Navbar() {
@@ -35,7 +35,7 @@ export default function Navbar() {
         <div className="flex items-center justify-between h-16 sm:h-[72px]">
           {/* Brand Logo */}
           <Link
-            href="/bssc/home"
+            href="/home"
             className="group flex items-center gap-3 shrink-0"
           >
             <img

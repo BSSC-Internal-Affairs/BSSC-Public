@@ -69,34 +69,34 @@ export default function DashboardPage() {
 
   return (
     <Page>
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-col gap-1">
-          <h1 className="text-[28px] leading-[34px] font-bold text-slate-900">{excom ? "Excom dashboard" : "Dashboard"}</h1>
+          <h1 className="text-[22px] leading-7 font-bold break-words text-slate-900 sm:text-[28px] sm:leading-[34px]">{excom ? "Excom dashboard" : "Dashboard"}</h1>
           <p className="text-sm text-slate-500">{left.subtitle}</p>
         </div>
         <TopActions />
       </div>
 
-      <div className="grid grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {d.stats.map((s) => (
           <Card key={s.key} className="flex flex-col gap-2.5 p-5">
             <div className="flex items-center gap-2 text-[13px] font-medium text-slate-500">
               <span className="size-2 rounded-full" style={{ background: s.color }} />{excom ? s.excomLabel : s.label}
             </div>
-            <div className="text-[32px] leading-10 font-bold text-slate-900">{stats ? stats[STAT_STATUS[s.key]] ?? 0 : "-"}</div>
+            <div className="text-[26px] leading-8 font-bold text-slate-900 sm:text-[32px] sm:leading-10">{stats ? stats[STAT_STATUS[s.key]] ?? 0 : "-"}</div>
             <div className="text-[13px] text-slate-500">tickets</div>
           </Card>
         ))}
       </div>
 
-      <div className="flex items-start gap-6">
+      <div className="flex flex-col gap-6 xl:flex-row xl:items-start">
         <div className="flex min-w-0 flex-1 flex-col gap-6">
           {excom ? (
             <>
               <Card className="overflow-hidden">
-                <CardHead title="Review queue" action={<ViewAll href="/ticket" />} />
+                <CardHead title="Review queue" action={<ViewAll href="/dashboard/ticket" />} />
                 {queue.map((q) => (
-                  <Link key={q.id} href={`/ticket/${q.id}`} className="flex items-center gap-3.5 border-t border-slate-200 px-5 py-3.5 hover:bg-slate-50">
+                  <Link key={q.id} href={`/dashboard/ticket/${q.id}`} className="flex items-center gap-3.5 border-t border-slate-200 px-5 py-3.5 hover:bg-slate-50">
                     <Initials t={(q.creatorName || "?").split(" ").filter(Boolean).map((w) => w[0]).slice(0, 2).join("").toUpperCase()} />
                     <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                       <span className="truncate text-sm font-semibold text-slate-900">{q.title}</span>
@@ -110,11 +110,11 @@ export default function DashboardPage() {
               </Card>
               {canForward && (
                 <Card className="overflow-hidden">
-                  <CardHead title="EXCOM to send" count={forwards.length ? `${forwards.filter((f) => f.ready).length} ready` : undefined} action={<ViewAll href="/event" />} />
+                  <CardHead title="EXCOM to send" count={forwards.length ? `${forwards.filter((f) => f.ready).length} ready` : undefined} action={<ViewAll href="/dashboard/event" />} />
                   {forwards.slice(0, 6).map((f) => {
                     const days = f.deadline ? Math.round((new Date(`${f.deadline}T00:00:00`).getTime() - new Date(new Date().toDateString()).getTime()) / 86_400_000) : null;
                     return (
-                      <Link key={f.taskId} href={`/event/${f.eventId}`} className="flex items-center gap-3 border-t border-slate-200 px-5 py-3.5 hover:bg-slate-50">
+                      <Link key={f.taskId} href={`/dashboard/event/${f.eventId}`} className="flex items-center gap-3 border-t border-slate-200 px-5 py-3.5 hover:bg-slate-50">
                         <span className={cn("size-2 shrink-0 rounded-full", f.status === "progress" ? "bg-[#F4B344]" : f.ready ? "bg-bssc-purple" : "bg-slate-300")} />
                         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                           <span className="truncate text-sm font-semibold text-slate-900">{f.group} · {f.eventName}</span>
@@ -135,9 +135,9 @@ export default function DashboardPage() {
                 </Card>
               )}
               <Card className="overflow-hidden">
-                <CardHead title="Active events" count={`${active.length} active`} action={<ViewAll href="/event" />} />
+                <CardHead title="Active events" count={`${active.length} active`} action={<ViewAll href="/dashboard/event" />} />
                 {active.slice(0, 5).map((e) => (
-                  <Link key={e.id} href={`/event/${e.id}`} className="flex items-center gap-3 border-t border-slate-200 px-5 py-3.5 hover:bg-slate-50">
+                  <Link key={e.id} href={`/dashboard/event/${e.id}`} className="flex items-center gap-3 border-t border-slate-200 px-5 py-3.5 hover:bg-slate-50">
                     <span className={cn("size-2 rounded-full", e.status === "on-going" ? "bg-[#6E8F19]" : "bg-bssc-purple")} />
                     <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                       <span className="truncate text-sm font-semibold text-slate-900">{e.title}</span>
@@ -152,9 +152,9 @@ export default function DashboardPage() {
           ) : (
             <>
               <Card className="overflow-hidden">
-                <CardHead title="Recent messages" action={<ViewAll href="/ticket" />} />
+                <CardHead title="Recent messages" action={<ViewAll href="/dashboard/ticket" />} />
                 {replies?.map((m) => (
-                  <Link key={m.id} href={`/ticket/${m.ticketId}`} className="flex items-center gap-3.5 border-t border-slate-200 px-5 py-3.5 hover:bg-slate-50">
+                  <Link key={m.id} href={`/dashboard/ticket/${m.ticketId}`} className="flex items-center gap-3.5 border-t border-slate-200 px-5 py-3.5 hover:bg-slate-50">
                     <Initials t={(m.authorName || "?").split(" ").filter(Boolean).map((w) => w[0]).slice(0, 2).join("").toUpperCase()} />
                     <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                       <span className="truncate text-sm font-semibold text-slate-900">{m.ticketTitle}</span>
@@ -184,7 +184,7 @@ export default function DashboardPage() {
             </>
           )}
         </div>
-        <div className="w-[400px] shrink-0"><DeadlineCalendar /></div>
+        <div className="w-full shrink-0 xl:w-[400px]"><DeadlineCalendar /></div>
       </div>
     </Page>
   );

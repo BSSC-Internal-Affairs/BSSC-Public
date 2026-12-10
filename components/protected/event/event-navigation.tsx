@@ -7,7 +7,7 @@ function eventListHref(page: number, statusId?: number) {
   const params = new URLSearchParams();
   if (statusId) params.set("status", String(statusId));
   if (page > 1) params.set("page", String(page));
-  return params.size ? `/event?${params}` : "/event";
+  return params.size ? `/dashboard/event?${params}` : "/dashboard/event";
 }
 
 export function EventStateFilter({ statusId }: { statusId?: number }) {

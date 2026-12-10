@@ -81,7 +81,7 @@ export function DivisionTasks({ eventId, eventName, committeeId, tasks, canUpdat
             </div>
             <p className="text-xs text-slate-500">Every design (poster, banner, social media, and so on) needs External Affairs approval. Attach the designs above (.pdf, or a link for Canva and videos), then the coordinator sends them in one ticket.</p>
             {t.requestId && (
-              <Link href={`/ticket/${t.requestId}`} className="w-fit text-xs font-medium text-bssc-purple hover:underline">
+              <Link href={`/dashboard/ticket/${t.requestId}`} className="w-fit text-xs font-medium text-bssc-purple hover:underline">
                 {t.requestStatus === "revision" ? "External Affairs asked for a revision: open the ticket" : t.requestStatus === "draft" ? "Open the draft ticket" : "Open ticket"}
               </Link>
             )}
@@ -166,7 +166,7 @@ export function DivisionTasks({ eventId, eventName, committeeId, tasks, canUpdat
         {sends.map(sendCard)}
       </div>
       {sending && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-6" onClick={() => setSending(null)} role="dialog" aria-modal="true" aria-label="Send to External Affairs">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-3 sm:p-6" onClick={() => setSending(null)} role="dialog" aria-modal="true" aria-label="Send to External Affairs">
           <div className="flex w-full max-w-lg flex-col gap-4 rounded-2xl bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
             <div>
               <h3 className="text-lg font-bold text-slate-900">Send designs to External Affairs</h3>

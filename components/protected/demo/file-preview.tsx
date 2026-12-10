@@ -56,7 +56,7 @@ export function FilePreview({ name, size, onClose }: { name: string; size?: stri
   const e = ext(name);
   const dl = e === "pdf" ? "/demo/sample.pdf" : ["png", "jpg", "jpeg"].includes(e) ? "/demo/sample.png" : null;
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-6" onClick={onClose} role="dialog" aria-modal="true" aria-label={`Preview ${name}`}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-3 sm:p-6" onClick={onClose} role="dialog" aria-modal="true" aria-label={`Preview ${name}`}>
       <div className="flex h-[88vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl" onClick={(ev) => ev.stopPropagation()}>
         <div className="flex items-center gap-3 border-b border-slate-200 px-5 py-3.5">
           <span className="flex size-9 items-center justify-center rounded-lg bg-slate-100"><FileText className="size-[18px] text-slate-500" /></span>

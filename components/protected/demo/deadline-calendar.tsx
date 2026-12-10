@@ -6,6 +6,8 @@ import { Cake, CalendarDays, ChevronLeft, ChevronRight, Clock, MapPin, X } from 
 import { EventRow, toRow } from "@/lib/event-utils";
 import { listAllEvents } from "@/service/event.service";
 import { listRequests } from "@/service/request.service";
+import { listTasks } from "@/service/eventtask.service";
+import { EventTask } from "@/model/eventtask";
 import { RequestTicket } from "@/model/request";
 import { DemoSchedule, fmtDate, getBirthdaysInMonth } from "@/lib/demo";
 import { cn } from "@/lib/utils";
@@ -16,6 +18,7 @@ const PURPLE = "#7F5EA9";
 const YELLOW = "#F4B344";
 const BLUE = "#367CB7";
 const GREEN = "#6E8F19";
+const TEAL = "#0F9F8F";
 
 const iso = (y: number, m: number, d: number) => `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
 
@@ -27,7 +30,7 @@ type Item = {
   detail?: string;
   time?: string;
   location?: string;
-  kind: "event" | "ticket" | "schedule" | "birthday";
+  kind: "event" | "ticket" | "task" | "schedule" | "birthday";
   color: string;
   href?: string;
 };
@@ -46,9 +49,24 @@ export function DeadlineCalendar({
   // Real data: events from the event API and ticket deadlines from the ticket API.
   const [events, setEvents] = useState<EventRow[]>([]);
   const [tickets, setTickets] = useState<RequestTicket[]>([]);
+  const [tasks, setTasks] = useState<{ event: EventRow; task: EventTask }[]>([]);
   useEffect(() => {
-    listAllEvents().then((l) => setEvents(l.map(toRow))).catch(() => setEvents([]));
-    listRequests({ limit: 100 }).then((p) => setTickets(p.items)).catch(() => setTickets([]));
+    let cancelled = false;
+    listAllEvents()
+      .then(async (l) => {
+        const rows = l.map(toRow);
+        if (cancelled) return;
+        setEvents(rows);
+        // Deadlines of every to-do and paperwork step of every event (one request per event).
+        const lists = await Promise.allSettled(
+          rows.filter((e) => e.status !== "cancelled").map((e) => listTasks(e.id).then((r) => r.tasks.map((task) => ({ event: e, task })))),
+        );
+        if (cancelled) return;
+        setTasks(lists.flatMap((r) => (r.status === "fulfilled" ? r.value : [])));
+      })
+      .catch(() => { if (!cancelled) setEvents([]); });
+    listRequests({ limit: 100 }).then((p) => { if (!cancelled) setTickets(p.items); }).catch(() => setTickets([]));
+    return () => { cancelled = true; };
   }, []);
   const now = new Date();
   const todayIso = iso(now.getFullYear(), now.getMonth(), now.getDate());
@@ -61,7 +79,7 @@ export function DeadlineCalendar({
         .filter((e) => e.status !== "cancelled")
         .flatMap((e) =>
           e.dates.map((date, i): Item => ({
-            id: `ev-${e.id}-${date}`, date, title: e.title, kind: "event", color: PURPLE, href: `/event/${e.id}`,
+            id: `ev-${e.id}-${date}`, date, title: e.title, kind: "event", color: PURPLE, href: `/dashboard/event/${e.id}`,
             meta: e.dates.length > 1 ? `Event day ${i + 1} of ${e.dates.length}` : "Event day",
           })),
         ),
@@ -74,7 +92,19 @@ export function DeadlineCalendar({
           meta: `Ticket, ${t.kind === "event" ? t.eventName : t.divisionName || "General"}`,
           kind: "ticket" as const,
           color: YELLOW,
-          href: `/ticket/${t.id}`,
+          href: `/dashboard/ticket/${t.id}`,
+        })),
+      ...tasks
+        // Skip finished to-dos, EXCOM forward steps and the linked copies (same document as the event paperwork).
+        .filter(({ task: t }) => t.deadline && t.status !== "done" && t.step !== "forward" && !t.linked)
+        .map(({ event: e, task: t }): Item => ({
+          id: `tsk-${e.id}-${t.id}`,
+          date: t.deadline,
+          title: t.title,
+          meta: `Task, ${e.title}${t.group ? ` · ${t.group}` : ""}${t.optional ? " (optional)" : ""}`,
+          kind: "task",
+          color: TEAL,
+          href: `/dashboard/event/${e.id}`,
         })),
       ...extraSchedules.map((s) => ({
         id: `sc-${s.id}`,
@@ -117,7 +147,7 @@ export function DeadlineCalendar({
     }
 
     return list.sort((a, b) => a.date.localeCompare(b.date));
-  }, [events, tickets, extraSchedules, showBirthdays, view.y, view.m]);
+  }, [events, tickets, tasks, extraSchedules, showBirthdays, view.y, view.m]);
 
   const move = (by: number) =>
     setView(({ y, m }) => {
@@ -245,6 +275,10 @@ export function DeadlineCalendar({
           <span className="flex items-center gap-1.5">
             <span className="size-2 rounded-full bg-[#F4B344]" />
             Ticket
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className="size-2 rounded-full bg-[#0F9F8F]" />
+            Task
           </span>
           {extraSchedules.length > 0 && (
             <span className="flex items-center gap-1.5">

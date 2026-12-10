@@ -43,10 +43,10 @@ export default function DivisionPage() {
 
   return (
     <Page>
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-col gap-1.5">
           <div className="flex items-center gap-3">
-            <h1 className="text-[28px] leading-[34px] font-bold text-slate-900">{div.name}</h1>
+            <h1 className="text-[22px] leading-7 font-bold break-words text-slate-900 sm:text-[28px] sm:leading-[34px]">{div.name}</h1>
             <Badge tone="violet">Division</Badge>
           </div>
           <p className="text-sm text-slate-500">
@@ -93,16 +93,16 @@ export default function DivisionPage() {
         </div>
       )}
 
-      <div className="grid grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {stats.map(([l, v]) => (
           <Card key={l as string} className="flex flex-col gap-1.5 px-5 py-[18px]">
             <span className="text-[13px] font-medium text-slate-500">{l}</span>
-            <span className="text-[28px] leading-[34px] font-bold text-slate-900">{v}</span>
+            <span className="text-[24px] leading-[30px] font-bold text-slate-900 sm:text-[28px] sm:leading-[34px]">{v}</span>
           </Card>
         ))}
       </div>
 
-      <div className="flex items-start gap-6">
+      <div className="flex flex-col gap-6 xl:flex-row xl:items-start">
         <div className="flex min-w-0 flex-1 flex-col gap-6">
           {isExternal && (
             <Card className="overflow-hidden">
@@ -161,7 +161,7 @@ export default function DivisionPage() {
           <Card className="overflow-hidden">
             <CardHeadRow title="Division guidelines" />
             {scope.guidelines.map((g) => (
-              <FileRow key={g.title} name={g.title} updated={g.updated} action={<Link href="/excom/guidelines" className="text-[13px] font-medium text-bssc-purple">Read</Link>} />
+              <FileRow key={g.title} name={g.title} updated={g.updated} action={<Link href="/dashboard/excom/guidelines" className="text-[13px] font-medium text-bssc-purple">Read</Link>} />
             ))}
           </Card>
           <Card className="overflow-hidden">
@@ -170,7 +170,7 @@ export default function DivisionPage() {
           </Card>
         </div>
 
-        <div className="flex w-[400px] shrink-0 flex-col gap-6">
+        <div className="flex w-full shrink-0 xl:w-[400px] flex-col gap-6">
           {isExternal && (
             <DeadlineCalendar
               title="External Affairs schedule"

@@ -64,7 +64,7 @@ export function FilePreview({ ticketId, file, src, onClose, onDownload }: { tick
   }, [onClose]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-6" onClick={onClose} role="dialog" aria-label={`Preview ${file.name}`}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3 sm:p-6" onClick={onClose} role="dialog" aria-label={`Preview ${file.name}`}>
       <div className="flex max-h-full w-full max-w-5xl flex-col overflow-hidden rounded-xl bg-white" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between gap-3 border-b border-slate-200 px-5 py-3">
           <span className="truncate text-sm font-semibold text-slate-900">{file.name} <span className="font-normal text-slate-500">{sizeLabel(file.size)}</span></span>

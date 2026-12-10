@@ -70,28 +70,28 @@ export const routes: AppRoute[] = [
   {
     icon: Calendar,
     label: "Events",
-    path: () => "/event",
+    path: () => "/dashboard/event",
   },
   {
     icon: Mail,
     label: "Tickets",
-    path: () => "/ticket",
+    path: () => "/dashboard/ticket",
   },
   {
     icon: MessageSquareMore,
     label: "Feedback",
-    path: () => "/feedback",
+    path: () => "/dashboard/feedback",
   },
   {
     icon: Users,
     label: "Members",
-    path: () => "/moderation",
+    path: () => "/dashboard/moderation",
     requires: Permission.UserView,
   },
   {
     icon: ShieldCheck,
     label: "Roles",
-    path: () => "/roles",
+    path: () => "/dashboard/roles",
     requires: Permission.RoleView,
   },
 ];

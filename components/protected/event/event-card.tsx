@@ -10,7 +10,7 @@ export default function EventCard({
 }) {
   return (
     <Link
-      href={`/event/${encodeURIComponent(event.event_id)}`}
+      href={`/dashboard/event/${encodeURIComponent(event.event_id)}`}
       className="group flex h-full min-w-0 flex-col rounded-xl border border-border bg-card p-6 transition-colors hover:border-brand-purple/50 hover:bg-muted/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <div className="mb-5 flex items-center justify-between gap-3">
