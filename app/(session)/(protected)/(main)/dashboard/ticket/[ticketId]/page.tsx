@@ -90,11 +90,11 @@ export default function TicketDetailPage() {
   // Draft actions: the description is the first message, so a draft is submitted straight from the description card.
   const deleteControl = can("delete") && (confirmDelete ? (
     <span className="flex flex-wrap items-center gap-2 rounded-lg bg-red-50 px-3 py-1.5 text-[13px] text-red-700">
-      Delete this draft and its attachments?
+      {draft ? "Delete this draft and its attachments?" : "Delete this ticket? It disappears for everyone; the data stays in the database."}
       <button type="button" disabled={busy} className="font-semibold underline" onClick={() => void run(async () => { await deleteRequest(t.id); router.push(t.eventId ? `/dashboard/event/${t.eventId}` : "/dashboard/ticket"); })}>Yes, delete</button>
       <button type="button" className="text-slate-600 underline" onClick={() => setConfirmDelete(false)}>Keep</button>
     </span>
-  ) : <Btn disabled={busy} onClick={() => setConfirmDelete(true)}>Delete draft</Btn>);
+  ) : <Btn disabled={busy} onClick={() => setConfirmDelete(true)}>{draft ? "Delete draft" : "Delete ticket"}</Btn>);
 
   function pickReplyFiles(list: FileList | null) {
     const picked = Array.from(list ?? []);
@@ -241,6 +241,7 @@ export default function TicketDetailPage() {
               <div key={k} className="flex items-center justify-between gap-3 text-[13px]"><span className="text-slate-500">{k}</span><span className="text-right font-medium text-slate-900">{v}</span></div>
             ))}
           </Card>
+          {!draft && can("delete") && <div className="flex justify-end">{deleteControl}</div>}
           {can("review") && (
             <div className="flex flex-col gap-3 rounded-xl border border-[#CDBBE3] bg-white p-5">
               <div className="flex items-center justify-between">

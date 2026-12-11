@@ -193,7 +193,7 @@ function EventDetail() {
             <div className="flex flex-wrap items-center gap-2">
               {ev.status !== "cancelled" && <Btn variant="primary" onClick={openEdit}>Edit event</Btn>}
               {ev.status !== "cancelled" && <Btn onClick={() => setCancelling(true)}>Cancel event</Btn>}
-              {has("event.manage") && (
+              {has("event.delete") && (
                 <button onClick={() => { setDeleteErr(""); setDeleting(true); }} className="rounded-lg px-3 py-2.5 text-sm font-medium text-red-600 hover:bg-red-50">Delete</button>
               )}
             </div>

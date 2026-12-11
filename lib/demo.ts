@@ -116,6 +116,9 @@ export function apiCanSubdivision(perms: string[], div: string, sub: string, own
 // (a member placed in it only sees their own sub-division there).
 export function apiCanDivision(perms: string[], slug: string, own?: Placement) {
   if (perms.includes(`division.view:${slug}`)) return true;
+  // The birthday alert lives on the External Affairs page, so holding birthday.view opens it (guidelines and
+  // members still load only if the API allows them).
+  if (slug === "external-affairs" && perms.includes("birthday.view")) return true;
   if (own && slugify(own.division) === slug) return true;
   const d = org.divisions.find((x) => x.slug === slug);
   return !!d?.subdivisions.some((s) => apiCanSubdivision(perms, slug, s.slug, own));
