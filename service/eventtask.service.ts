@@ -1,4 +1,5 @@
 import { api } from "@/lib/utils";
+import { shared } from "@/lib/shared-fetch";
 import { EventTask, ForwardItem, TaskFile, TaskList, TaskPhase, TaskStatus } from "@/model/eventtask";
 
 const base = (eventId: string) => `/api/event/${eventId}/tasks`;
@@ -6,8 +7,13 @@ export const taskFileUrl = (eventId: string, taskId: string, fileId: string) => 
 
 export const MAX_TASK_FILE = 10 * 1024 * 1024;
 
-export async function listTasks(eventId: string): Promise<TaskList> {
-  return (await api.get(base(eventId))).data;
+export function listTasks(eventId: string): Promise<TaskList> {
+  return shared(`tasks:${eventId}`, async () => (await api.get(base(eventId))).data);
+}
+
+// To-dos of every event the member may see, in one call (the calendar used to ask event by event).
+export function listSchedule(): Promise<{ eventId: string; eventName: string; tasks: EventTask[] }[]> {
+  return shared("schedule", async () => (await api.get("/api/event-tasks")).data.events);
 }
 
 export async function createTask(eventId: string, input: { committeeId: string; phase: TaskPhase; title: string; needsFile: boolean; deadline?: string; target?: string }): Promise<EventTask> {
@@ -54,6 +60,6 @@ export async function sendToExcom(eventId: string, taskId: string, input: { titl
 }
 
 // EXCOM only: documents to forward to SSO BSQ across active events.
-export async function listForwards(): Promise<ForwardItem[]> {
-  return (await api.get("/api/event-forwards")).data;
+export function listForwards(): Promise<ForwardItem[]> {
+  return shared("forwards", async () => (await api.get("/api/event-forwards")).data);
 }

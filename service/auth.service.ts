@@ -1,9 +1,11 @@
 import { api } from '@/lib/utils'
+import { clearShared } from '@/lib/shared-fetch'
 import { setAccessToken } from '@/lib/token-store'
 import { SessionUser } from '@/model/user'
 
 export async function login(email: string, password: string): Promise<SessionUser> {
   const res = await api.post('/api/auth/login', { email, password })
+  clearShared()
 
   setAccessToken(res.data.accessToken)
 

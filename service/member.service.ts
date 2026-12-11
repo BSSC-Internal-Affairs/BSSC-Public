@@ -1,15 +1,14 @@
 import { api } from '@/lib/utils'
+import { shared } from '@/lib/shared-fetch'
 import { ChangeMemberRoleInput, Member, OrgDivision, RegisterMemberInput } from '@/model/member'
 
 // One query on the API: members joined with role, division and subdivision names.
-export async function listMembers(): Promise<Member[]> {
-  const res = await api.get('/api/itdm/get-all-users')
-  return res.data ?? []
+export function listMembers(): Promise<Member[]> {
+  return shared('members', async () => (await api.get('/api/itdm/get-all-users')).data ?? [])
 }
 
-export async function listDivisions(): Promise<OrgDivision[]> {
-  const res = await api.get('/api/org/divisions')
-  return res.data ?? []
+export function listDivisions(): Promise<OrgDivision[]> {
+  return shared('divisions', async () => (await api.get('/api/org/divisions')).data ?? [])
 }
 
 // The API generates the first password and emails it; the response is the new member.

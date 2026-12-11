@@ -5,10 +5,10 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Bell, Cake, LogOut, Settings, UserRound } from "lucide-react";
 import { useDemo } from "@/context/demo.context";
-import { useBirthdayState } from "@/components/protected/library/use-birthdays";
+import { useBirthdayState, useCanSeeBirthdays } from "@/components/protected/library/use-birthdays";
 import { fmtDate, getUpcomingBirthdays } from "@/lib/demo";
-import { listRequests } from "@/service/request.service";
-import { canReadFeedback, listFeedback } from "@/service/feedback.api";
+import { getOverview } from "@/service/request.service";
+import { listFeedback } from "@/service/feedback.api";
 import { TicketBadge } from "./ui";
 
 // Top-right bell and profile buttons. Both open a small popover; click outside to close.
@@ -37,9 +37,10 @@ const STATUS: Record<string, BellStatus> = { submitted: "pending", revision: "re
 // updates on their own tickets, unread feedback for those who may read it, and birthdays within a week.
 // Deleted tickets and events never come back from the API, so they disappear from here too.
 export function useNotifications() {
-  const { user } = useDemo();
+  const { user, has } = useDemo();
+  const canFeedback = has("feedback.view");
   const [seen, setSeen] = useState<Set<string>>(new Set());
-  const { list: birthdayList, allowed: canSeeExternal } = useBirthdayState(true);
+  const { list: birthdayList, allowed: canSeeExternal } = useBirthdayState(useCanSeeBirthdays());
   const soonBirthdays = canSeeExternal ? getUpcomingBirthdays(birthdayList, 7) : [];
   const [tickets, setTickets] = useState<BellItem[]>([]);
   const [feedback, setFeedback] = useState<BellItem[]>([]);
@@ -49,11 +50,11 @@ export function useNotifications() {
     if (!userId) return;
     let live = true;
     const load = async () => {
-      const [review, mine, access] = await Promise.allSettled([
-        listRequests({ box: "review", status: "submitted", limit: 20 }),
-        listRequests({ box: "mine", limit: 20 }),
-        canReadFeedback(),
-      ]);
+      // Tickets come from the same one call the dashboard uses; feedback is only asked for by those who may read it.
+      const [overview] = await Promise.allSettled([getOverview()]);
+      const review = overview.status === "fulfilled" ? { status: "fulfilled" as const, value: { items: overview.value.review } } : overview;
+      const mine = overview.status === "fulfilled" ? { status: "fulfilled" as const, value: { items: overview.value.mine } } : overview;
+      const access = { status: "fulfilled" as const, value: canFeedback };
       if (!live) return;
       const list: BellItem[] = [];
       if (review.status === "fulfilled") {
@@ -87,7 +88,7 @@ export function useNotifications() {
     const onVisible = () => { if (!document.hidden) void load(); };
     document.addEventListener("visibilitychange", onVisible);
     return () => { live = false; clearInterval(timer); document.removeEventListener("visibilitychange", onVisible); };
-  }, [userId]);
+  }, [userId, canFeedback]);
 
   const items: BellItem[] = !user ? [] : [
     ...soonBirthdays.map((b) => ({

@@ -1,6 +1,7 @@
 import axios, { AxiosError, AxiosRequestConfig } from "axios"
 import { clsx, type ClassValue } from "clsx"
 import { twMerge } from "tailwind-merge"
+import { clearShared } from "./shared-fetch"
 import { getAccessToken, setAccessToken } from "./token-store"
 
 export function cn(...inputs: ClassValue[]) {
@@ -22,6 +23,18 @@ api.interceptors.request.use((config) => {
   }
   return config
 })
+
+// Any write makes the shared GET answers stale (see shared-fetch.ts).
+api.interceptors.response.use(
+  (res) => {
+    if ((res.config.method ?? "get").toLowerCase() !== "get") clearShared()
+    return res
+  },
+  (error: AxiosError) => {
+    if ((error.config?.method ?? "get").toLowerCase() !== "get") clearShared()
+    return Promise.reject(error)
+  }
+)
 
 let refreshing: Promise<string> | null = null
 

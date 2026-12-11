@@ -1,5 +1,6 @@
 import { isAxiosError } from "axios";
 import { api } from "@/lib/utils";
+import { shared } from "@/lib/shared-fetch";
 import {
   CreateRequestInput, RequestDecision, RequestFile, RequestPage, RequestQuery, RequestView,
 } from "@/model/request";
@@ -32,26 +33,35 @@ export type RequestActivity = {
   authorName: string; authorLabel: string; body: string; createdAt: string;
 };
 
-export async function listActivity(limit = 15): Promise<RequestActivity[]> {
-  const res = await api.get("/api/requests/activity", { params: { limit } });
-  return res.data.items;
+export function listActivity(limit = 15): Promise<RequestActivity[]> {
+  return shared(`activity:${limit}`, async () => (await api.get("/api/requests/activity", { params: { limit } })).data.items);
 }
 
 export type DesignPerson = { userId: string; fullname: string; label: string };
 export type DesignTeam = { member: boolean; canManage: boolean; members: DesignPerson[]; candidates: DesignPerson[] };
 
-export async function getDesignTeam(): Promise<DesignTeam> {
-  const res = await api.get("/api/design-team");
-  return res.data;
+export type RequestOverview = {
+  counts: RequestPage["counts"];
+  review: RequestPage["items"];
+  mine: RequestPage["items"];
+  design: { member: boolean; canManage: boolean };
+};
+
+// Everything the dashboard shell needs in one call: ticket counts, review queue, my tickets, design-team flags.
+export function getOverview(): Promise<RequestOverview> {
+  return shared("overview", async () => (await api.get("/api/requests/overview")).data);
+}
+
+export function getDesignTeam(): Promise<DesignTeam> {
+  return shared("design-team", async () => (await api.get("/api/design-team")).data);
 }
 
 export async function setDesignMember(userId: string, member: boolean): Promise<void> {
   await api[member ? "put" : "delete"](`/api/design-team/${userId}`);
 }
 
-export async function listRequests(q: RequestQuery): Promise<RequestPage> {
-  const res = await api.get("/api/requests", { params: q });
-  return res.data;
+export function listRequests(q: RequestQuery): Promise<RequestPage> {
+  return shared(`requests:${JSON.stringify(q)}`, async () => (await api.get("/api/requests", { params: q })).data);
 }
 
 export async function getRequest(id: string): Promise<RequestView> {

@@ -1,6 +1,7 @@
 // Create Event
 
 import { api } from "@/lib/utils";
+import { shared } from "@/lib/shared-fetch";
 import { Event, EventListResponse } from "@/model/event";
 
 export async function createEvent(event_name: string): Promise<Event> {
@@ -62,9 +63,8 @@ export async function fetchEvent(eventId: string): Promise<Event> {
   return res.data;
 }
 
-export async function listAllEvents(): Promise<Event[]> {
-  const res = await api.get("/api/event", { params: { page: 1, limit: 100 } });
-  return res.data;
+export function listAllEvents(): Promise<Event[]> {
+  return shared("events", async () => (await api.get("/api/event", { params: { page: 1, limit: 100 } })).data);
 }
 
 export async function listCommittees(eventId: string): Promise<Committee[]> {
@@ -85,7 +85,6 @@ export async function deleteCommitteeMember(eventId: string, committeeId: string
   await api.delete(`/api/event/${eventId}/committees/${committeeId}/members/${userId}`);
 }
 
-export async function listDirectory(): Promise<DirectoryPerson[]> {
-  const res = await api.get("/api/directory");
-  return res.data;
+export function listDirectory(): Promise<DirectoryPerson[]> {
+  return shared("directory", async () => (await api.get("/api/directory")).data);
 }

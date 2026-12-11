@@ -11,7 +11,7 @@ import { EventRow, fmtDates, toRow } from "@/lib/event-utils";
 import { listAllEvents } from "@/service/event.service";
 import { listForwards } from "@/service/eventtask.service";
 import type { ForwardItem } from "@/model/eventtask";
-import { RequestActivity, listActivity, listRequests, getDesignTeam } from "@/service/request.service";
+import { RequestActivity, listActivity, getOverview } from "@/service/request.service";
 import { RequestPage, RequestStatus } from "@/model/request";
 import { TopActions } from "@/components/protected/demo/top-actions";
 import { DeadlineCalendar } from "@/components/protected/demo/deadline-calendar";
@@ -38,19 +38,16 @@ export default function DashboardPage() {
   const [events, setEvents] = useState<EventRow[]>([]);
   useEffect(() => { listAllEvents().then((l) => setEvents(l.map(toRow))).catch(() => setEvents([])); }, []);
   const active = events.filter((e) => e.status === "on-going" || e.status === "coming-soon");
-  const [designer, setDesigner] = useState(false);
-  useEffect(() => { getDesignTeam().then((t) => setDesigner(t.member)).catch(() => {}); }, []);
-  const excom = has("ticket.review_all") || has("ticket.review_division") || designer;
-  // Real ticket numbers: status counts over what this user can see, and the review queue.
+  // One call for the ticket numbers, the review queue and whether this person is in Team Design Revision.
   const [stats, setStats] = useState<RequestPage["counts"] | null>(null);
   const [queue, setQueue] = useState<RequestPage["items"]>([]);
+  const [designer, setDesigner] = useState(false);
   useEffect(() => {
-    listRequests({ limit: 1 }).then((p) => setStats(p.counts)).catch(() => setStats({}));
+    getOverview()
+      .then((o) => { setStats(o.counts); setQueue(o.review.slice(0, 5)); setDesigner(o.design.member); })
+      .catch(() => setStats({}));
   }, []);
-  useEffect(() => {
-    if (!excom) return;
-    listRequests({ box: "review", status: "submitted", limit: 5 }).then((p) => setQueue(p.items)).catch(() => setQueue([]));
-  }, [excom]);
+  const excom = has("ticket.review_all") || has("ticket.review_division") || designer;
   // EXCOM: documents EXCOM has to send on to SSO BSQ, with their deadlines.
   const [forwards, setForwards] = useState<ForwardItem[]>([]);
   const canForward = has("event.manage");

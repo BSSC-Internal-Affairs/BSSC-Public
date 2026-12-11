@@ -1,4 +1,5 @@
 import { api } from "@/lib/utils";
+import { shared } from "@/lib/shared-fetch";
 
 export type TemplateFile = { id: string; name: string; size: number; updatedAt: string };
 export type LibraryScope = {
@@ -9,8 +10,8 @@ export type LibraryScope = {
 };
 
 // Only the scopes the signed-in member may read are returned.
-export async function getLibrary(): Promise<LibraryScope[]> {
-  return (await api.get("/api/library")).data.scopes;
+export function getLibrary(): Promise<LibraryScope[]> {
+  return shared("library", async () => (await api.get("/api/library")).data.scopes);
 }
 
 export async function saveGuideline(scope: string, body: string): Promise<void> {
@@ -60,18 +61,14 @@ export type Unit = {
   templates: number;
   memberCount: number;
   members: UnitMember[];
+  // External Affairs only: birthdays (month and day) for Excom and holders of an External role.
+  birthdaysAllowed: boolean;
+  birthdays: BirthdayRow[];
 };
-
-// Live numbers and people of every division / sub-division the member may open.
-export async function getUnits(): Promise<Unit[]> {
-  return (await api.get("/api/library/units")).data.units;
-}
 
 export type BirthdayRow = { id: string; name: string; division: string; subdivision: string; role: string; month: number; day: number };
 
-// Birthdays of External Affairs members (month and day only). `allowed` is false for people who may not see them
-// (only Excom and holders of an External role can).
-export async function getBirthdays(): Promise<{ allowed: boolean; birthdays: BirthdayRow[] }> {
-  const data = (await api.get("/api/library/birthdays")).data;
-  return { allowed: !!data.allowed, birthdays: data.birthdays ?? [] };
+// Live numbers and people of every division / sub-division the member may open.
+export function getUnits(): Promise<Unit[]> {
+  return shared("units", async () => (await api.get("/api/library/units")).data.units);
 }

@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import { Btn, LinkBtn, Page, PageHeader, Pills, Row, Table, inputCls } from "@/components/protected/demo/ui";
 import { DiscordSettings } from "@/components/protected/ticket/discord-settings";
 import { RequestBadge, shortDateTime } from "@/components/protected/ticket/request-ui";
-import { listRequests, getDesignTeam, requestError } from "@/service/request.service";
+import { listRequests, getOverview, requestError } from "@/service/request.service";
 import { REQUEST_STATUS_LABEL, RequestKind, RequestPage, RequestStatus } from "@/model/request";
 
 type F = "all" | RequestStatus;
@@ -22,7 +22,7 @@ export default function TicketPage() {
   const { has } = useDemo();
   const canCreate = has("ticket.create");
   const [designer, setDesigner] = useState(false);
-  useEffect(() => { getDesignTeam().then((t) => setDesigner(t.member)).catch(() => {}); }, []);
+  useEffect(() => { getOverview().then((o) => setDesigner(o.design.member)).catch(() => {}); }, []);
   const canReview = has("ticket.review_all") || has("ticket.review_division") || designer;
 
   const [f, setF] = useState<F>("all");

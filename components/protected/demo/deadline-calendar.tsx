@@ -6,10 +6,10 @@ import { Cake, CalendarDays, ChevronLeft, ChevronRight, Clock, MapPin, X } from 
 import { EventRow, toRow } from "@/lib/event-utils";
 import { listAllEvents } from "@/service/event.service";
 import { listRequests } from "@/service/request.service";
-import { listTasks } from "@/service/eventtask.service";
+import { listSchedule } from "@/service/eventtask.service";
 import { EventTask } from "@/model/eventtask";
 import { RequestTicket } from "@/model/request";
-import { useBirthdays } from "@/components/protected/library/use-birthdays";
+import { useBirthdays, useCanSeeBirthdays } from "@/components/protected/library/use-birthdays";
 import { fmtDate, getBirthdaysInMonth } from "@/lib/demo";
 import { cn } from "@/lib/utils";
 
@@ -49,7 +49,8 @@ export function DeadlineCalendar({
   showBirthdays = false,
   work = "all",
 }: DeadlineCalendarProps) {
-  const birthdayList = useBirthdays(showBirthdays);
+  const canSeeBirthdays = useCanSeeBirthdays();
+  const birthdayList = useBirthdays(showBirthdays && canSeeBirthdays);
   // Real data: events from the event API and ticket deadlines from the ticket API.
   const [events, setEvents] = useState<EventRow[]>([]);
   const [tickets, setTickets] = useState<RequestTicket[]>([]);
@@ -63,12 +64,11 @@ export function DeadlineCalendar({
         if (cancelled) return;
         setEvents(rows);
         if (work !== "all") return;
-        // Deadlines of every to-do and paperwork step of every event (one request per event).
-        const lists = await Promise.allSettled(
-          rows.filter((e) => e.status !== "cancelled").map((e) => listTasks(e.id).then((r) => r.tasks.map((task) => ({ event: e, task })))),
-        );
+        // Deadlines of every to-do and paperwork step of every event, in one request.
+        const byId = new Map(rows.filter((e) => e.status !== "cancelled").map((e) => [e.id, e]));
+        const schedule = await listSchedule().catch(() => []);
         if (cancelled) return;
-        setTasks(lists.flatMap((r) => (r.status === "fulfilled" ? r.value : [])));
+        setTasks(schedule.flatMap((s) => { const event = byId.get(s.eventId); return event ? s.tasks.map((task) => ({ event, task })) : []; }));
       })
       .catch(() => { if (!cancelled) setEvents([]); });
     listRequests({ limit: 100 }).then((p) => { if (!cancelled) setTickets(p.items); }).catch(() => setTickets([]));

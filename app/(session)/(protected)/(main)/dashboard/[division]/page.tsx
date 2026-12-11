@@ -6,8 +6,8 @@ import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, BellRing, Cake, X } from "lucide-react";
 import { GuidelineText, TemplateList } from "@/components/protected/library/library-ui";
 import { MembersCard, RecentFeedbackCard } from "@/components/protected/library/unit-ui";
-import { useBirthdayState } from "@/components/protected/library/use-birthdays";
-import { getDesignTeam } from "@/service/request.service";
+import { birthdaysFromUnit } from "@/components/protected/library/use-birthdays";
+import { getOverview } from "@/service/request.service";
 import { useUnits } from "@/components/protected/library/use-units";
 import { useLibrary } from "@/components/protected/library/use-library";
 import { useDemo } from "@/context/demo.context";
@@ -29,7 +29,9 @@ export default function DivisionPage() {
   const [bPage, setBPage] = useState(1);
 
   const isExternalDiv = division === "external-affairs";
-  const { list: birthdayList, allowed: seeBirthdays, error: birthdayError } = useBirthdayState(isExternalDiv);
+  // Birthdays arrive with the External Affairs unit, the same call as sub-divisions and members.
+  const { list: birthdayList, allowed: seeBirthdays } = birthdaysFromUnit(isExternalDiv ? units.find("external-affairs") : undefined);
+  const birthdayError = isExternalDiv && units.failed ? "Could not load the birthdays." : "";
   const upcomingBirthdays = useMemo(() => (seeBirthdays ? getUpcomingBirthdays(birthdayList, 366) : []), [seeBirthdays, birthdayList]);
   const bPages = Math.max(1, Math.ceil(upcomingBirthdays.length / BDAY_PAGE));
   const soonBirthdays = useMemo(() => upcomingBirthdays.filter((b) => b.daysUntil <= 7), [upcomingBirthdays]);
@@ -38,7 +40,7 @@ export default function DivisionPage() {
   useEffect(() => {
     if (!isExternalDiv) return;
     let live = true;
-    getDesignTeam().then((t) => { if (live) setDesignMember(t.member || t.canManage); }).catch(() => undefined);
+    getOverview().then((o) => { if (live) setDesignMember(o.design.member || o.design.canManage); }).catch(() => undefined);
     return () => { live = false; };
   }, [isExternalDiv]);
 

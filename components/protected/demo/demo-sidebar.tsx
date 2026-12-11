@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import { BookOpen, Calendar, FileText, Globe, Palette, LayoutDashboard, LogOut, MessageSquare, Shield, UserCog, Users } from "lucide-react";
 import { useDemo } from "@/context/demo.context";
 import { org } from "@/lib/demo";
-import { getDesignTeam } from "@/service/request.service";
+import { getOverview } from "@/service/request.service";
 import { cn } from "@/lib/utils";
 import { Avatar } from "./ui";
 
@@ -22,7 +22,7 @@ export function useNavSections(): NavSection[] {
   const divisions = org.divisions.filter((d) => canDivision(d.slug));
   // Team Design Revision page: for its members, and for whoever manages the team.
   const [designAccess, setDesignAccess] = useState(false);
-  useEffect(() => { getDesignTeam().then((t) => setDesignAccess(t.member || t.canManage)).catch(() => {}); }, []);
+  useEffect(() => { getOverview().then((o) => setDesignAccess(o.design.member || o.design.canManage)).catch(() => {}); }, []);
   const sections: NavSection[] = [{
     links: [
       { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
