@@ -10,7 +10,7 @@ import { listTasks } from "@/service/eventtask.service";
 import { EventTask } from "@/model/eventtask";
 import { RequestTicket } from "@/model/request";
 import { useBirthdays } from "@/components/protected/library/use-birthdays";
-import { DemoSchedule, fmtDate, getBirthdaysInMonth } from "@/lib/demo";
+import { fmtDate, getBirthdaysInMonth } from "@/lib/demo";
 import { cn } from "@/lib/utils";
 
 const WEEKDAYS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
@@ -39,13 +39,15 @@ type Item = {
 type DeadlineCalendarProps = {
   title?: string;
   showBirthdays?: boolean;
-  extraSchedules?: DemoSchedule[];
+  // all: every event, task and ticket (home dashboard). design: only the design-revision tickets and their events.
+  // none: no work items at all, only birthdays (External Affairs page for people outside Team Design Revision).
+  work?: "all" | "design" | "none";
 };
 
 export function DeadlineCalendar({
   title = "Deadline calendar",
   showBirthdays = false,
-  extraSchedules = [],
+  work = "all",
 }: DeadlineCalendarProps) {
   const birthdayList = useBirthdays(showBirthdays);
   // Real data: events from the event API and ticket deadlines from the ticket API.
@@ -53,12 +55,14 @@ export function DeadlineCalendar({
   const [tickets, setTickets] = useState<RequestTicket[]>([]);
   const [tasks, setTasks] = useState<{ event: EventRow; task: EventTask }[]>([]);
   useEffect(() => {
+    if (work === "none") { setEvents([]); setTickets([]); setTasks([]); return; }
     let cancelled = false;
     listAllEvents()
       .then(async (l) => {
         const rows = l.map(toRow);
         if (cancelled) return;
         setEvents(rows);
+        if (work !== "all") return;
         // Deadlines of every to-do and paperwork step of every event (one request per event).
         const lists = await Promise.allSettled(
           rows.filter((e) => e.status !== "cancelled").map((e) => listTasks(e.id).then((r) => r.tasks.map((task) => ({ event: e, task })))),
@@ -69,23 +73,25 @@ export function DeadlineCalendar({
       .catch(() => { if (!cancelled) setEvents([]); });
     listRequests({ limit: 100 }).then((p) => { if (!cancelled) setTickets(p.items); }).catch(() => setTickets([]));
     return () => { cancelled = true; };
-  }, []);
+  }, [work]);
   const now = new Date();
   const todayIso = iso(now.getFullYear(), now.getMonth(), now.getDate());
   const [view, setView] = useState({ y: now.getFullYear(), m: now.getMonth() });
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
 
   const items = useMemo<Item[]>(() => {
+    const shownTickets = work === "design" ? tickets.filter((t) => t.recipient === "design-revision") : tickets;
+    const designEvents = new Set(shownTickets.map((t) => t.eventId).filter(Boolean));
     const list: Item[] = [
       ...events
-        .filter((e) => e.status !== "cancelled")
+        .filter((e) => e.status !== "cancelled" && (work !== "design" || designEvents.has(e.id)))
         .flatMap((e) =>
           e.dates.map((date, i): Item => ({
             id: `ev-${e.id}-${date}`, date, title: e.title, kind: "event", color: PURPLE, href: `/dashboard/event/${e.id}`,
             meta: e.dates.length > 1 ? `Event day ${i + 1} of ${e.dates.length}` : "Event day",
           })),
         ),
-      ...tickets
+      ...shownTickets
         .filter((t) => t.deadline && (t.status === "draft" || t.status === "submitted" || t.status === "revision"))
         .map((t) => ({
           id: `tk-${t.id}`,
@@ -108,17 +114,6 @@ export function DeadlineCalendar({
           color: TEAL,
           href: `/dashboard/event/${e.id}`,
         })),
-      ...extraSchedules.map((s) => ({
-        id: `sc-${s.id}`,
-        date: s.date,
-        title: s.title,
-        meta: s.category,
-        detail: s.description,
-        time: s.time,
-        location: s.location,
-        kind: "schedule" as const,
-        color: BLUE,
-      })),
     ];
 
     if (showBirthdays) {
@@ -149,7 +144,7 @@ export function DeadlineCalendar({
     }
 
     return list.sort((a, b) => a.date.localeCompare(b.date));
-  }, [events, tickets, tasks, extraSchedules, showBirthdays, birthdayList, view.y, view.m]);
+  }, [events, tickets, tasks, work, showBirthdays, birthdayList, view.y, view.m]);
 
   const move = (by: number) =>
     setView(({ y, m }) => {
@@ -282,12 +277,6 @@ export function DeadlineCalendar({
             <span className="size-2 rounded-full bg-[#0F9F8F]" />
             Task
           </span>
-          {extraSchedules.length > 0 && (
-            <span className="flex items-center gap-1.5">
-              <span className="size-2 rounded-full bg-[#367CB7]" />
-              Schedule
-            </span>
-          )}
           {showBirthdays && (
             <span className="flex items-center gap-1.5">
               <span className="size-2 rounded-full bg-[#6E8F19]" />

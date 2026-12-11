@@ -2,15 +2,16 @@
 
 import Link from "next/link";
 import { notFound, useParams } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, BellRing, Cake, X } from "lucide-react";
 import { GuidelineText, TemplateList } from "@/components/protected/library/library-ui";
 import { MembersCard, RecentFeedbackCard } from "@/components/protected/library/unit-ui";
 import { useBirthdays } from "@/components/protected/library/use-birthdays";
+import { getDesignTeam } from "@/service/request.service";
 import { useUnits } from "@/components/protected/library/use-units";
 import { useLibrary } from "@/components/protected/library/use-library";
 import { useDemo } from "@/context/demo.context";
-import { fmtDate, getUpcomingBirthdays, org, schedules } from "@/lib/demo";
+import { fmtDate, getUpcomingBirthdays, org } from "@/lib/demo";
 import { Avatar, Badge, Card, CardHeadRow, ManagedChip, Page } from "@/components/protected/demo/ui";
 import { DeadlineCalendar } from "@/components/protected/demo/deadline-calendar";
 import { TopActions } from "@/components/protected/demo/top-actions";
@@ -33,10 +34,14 @@ export default function DivisionPage() {
   const upcomingBirthdays = useMemo(() => (seeBirthdays ? getUpcomingBirthdays(birthdayList, 366) : []), [seeBirthdays, birthdayList]);
   const bPages = Math.max(1, Math.ceil(upcomingBirthdays.length / BDAY_PAGE));
   const soonBirthdays = useMemo(() => upcomingBirthdays.filter((b) => b.daysUntil <= 7), [upcomingBirthdays]);
-  const externalSchedules = useMemo(
-    () => (isExternalDiv ? schedules.filter((s) => s.division === "external-affairs") : []),
-    [isExternalDiv],
-  );
+  // Events and tickets belong on the home dashboard; here they only show for Team Design Revision.
+  const [designMember, setDesignMember] = useState(false);
+  useEffect(() => {
+    if (!isExternalDiv) return;
+    let live = true;
+    getDesignTeam().then((t) => { if (live) setDesignMember(t.member || t.canManage); }).catch(() => undefined);
+    return () => { live = false; };
+  }, [isExternalDiv]);
 
   const div = org.divisions.find((d) => d.slug === division);
   if (!div) notFound();
@@ -200,7 +205,7 @@ export default function DivisionPage() {
             <DeadlineCalendar
               title="External Affairs schedule"
               showBirthdays
-              extraSchedules={externalSchedules}
+              work={designMember ? "design" : "none"}
             />
           )}
           {isExternal && <DesignTeamCard />}

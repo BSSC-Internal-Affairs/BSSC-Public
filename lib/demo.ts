@@ -13,7 +13,6 @@ import todosJson from "@/data/demo/todos.json";
 import paperJson from "@/data/demo/paperworks.json";
 import timelineJson from "@/data/demo/timeline.json";
 import holidaysJson from "@/data/demo/holidays.json";
-import schedulesJson from "@/data/demo/schedules.json";
 
 export type DemoRole = { id: string; name: string; builtIn?: boolean; fixed: boolean; members: number; permissions: string[] };
 export type DemoUser = { id: string; name: string; email: string; role: string; team: string | null; phone?: string; division?: string };
@@ -187,19 +186,6 @@ export type UpcomingBirthday = DemoBirthday & {
   nextDate: string; // YYYY-MM-DD for the upcoming occurrence
   daysUntil: number;
 };
-
-export type DemoSchedule = {
-  id: string;
-  title: string;
-  date: string; // YYYY-MM-DD
-  time: string;
-  location: string;
-  division: string;
-  category: string;
-  description: string;
-};
-
-export const schedules = schedulesJson.schedules as DemoSchedule[];
 
 const pad2 = (n: number) => String(n).padStart(2, "0");
 
