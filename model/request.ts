@@ -2,7 +2,7 @@
 
 export type RequestStatus = "draft" | "submitted" | "revision" | "approved" | "rejected";
 export type RequestKind = "general" | "event";
-export type RequestRecipient = "excom" | "manager" | "external-affairs";
+export type RequestRecipient = "excom" | "manager" | "design-revision";
 export type RequestDecision = "approve" | "revision" | "reject";
 
 export type RequestTicket = {
@@ -56,6 +56,7 @@ export type RequestQuery = {
   kind?: RequestKind;
   eventId?: string;
   box?: "mine" | "review";
+  recipient?: RequestRecipient;
   q?: string;
   page?: number;
   limit?: number;
@@ -71,7 +72,7 @@ export type CreateRequestInput = {
   deadline?: string;
 };
 
-export const MAX_FILE_BYTES = 10 * 1024 * 1024;
+export const MAX_FILE_BYTES = 50 * 1024 * 1024;
 export const MAX_FILES = 20;
 export const FILE_EXTENSIONS = ["pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "png", "jpg", "jpeg", "webp", "zip", "txt", "csv"];
 

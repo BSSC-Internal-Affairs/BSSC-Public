@@ -38,4 +38,4 @@ export interface EventListResponse {
 export type CommitteeRole = "coordinator" | "staff";
 export interface CommitteeMember { userId: string; fullname: string; role: CommitteeRole }
 export interface Committee { committeeId: string; eventId: string; name: string; members: CommitteeMember[] }
-export interface DirectoryPerson { userId: string; fullname: string }
+export interface DirectoryPerson { userId: string; fullname: string; label?: string }

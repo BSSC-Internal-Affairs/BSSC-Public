@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Bell, Cake, LogOut, Settings, UserRound } from "lucide-react";
 import { useDemo } from "@/context/demo.context";
+import { useBirthdays } from "@/components/protected/library/use-birthdays";
 import { fmtDate, getUpcomingBirthdays } from "@/lib/demo";
 import { TicketBadge } from "./ui";
 
@@ -26,10 +27,11 @@ type BellItem =
   | { kind: "birthday"; id: string; href: string; title: string; note: string; badge: string };
 
 export function useNotifications() {
-  const { user, tickets, can, canDivision } = useDemo();
+  const { user, tickets, can, has } = useDemo();
   const [seen, setSeen] = useState<Set<string>>(new Set());
-  const canSeeExternal = canDivision("external-affairs");
-  const soonBirthdays = canSeeExternal ? getUpcomingBirthdays(7) : [];
+  const canSeeExternal = has("birthday.view");
+  const birthdayList = useBirthdays(canSeeExternal);
+  const soonBirthdays = canSeeExternal ? getUpcomingBirthdays(birthdayList, 7) : [];
 
   // Tickets that need this person's review, then updates on tickets they created.
   const toReview = tickets.filter(

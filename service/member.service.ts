@@ -18,6 +18,12 @@ export async function registerMember(input: RegisterMemberInput): Promise<Member
   return res.data
 }
 
+// Excom fills in the data the member cannot: birthDate "" clears it.
+export async function updateMemberProfile(userId: string, input: { birthDate: string; phone: string }): Promise<Member> {
+  const res = await api.put(`/api/itdm/users/${userId}/profile`, input)
+  return res.data
+}
+
 export async function setMemberActive(userId: string, active: boolean): Promise<void> {
   await api.post(`/api/itdm/${active ? 'enable' : 'disable'}-user`, { user_id: userId })
 }

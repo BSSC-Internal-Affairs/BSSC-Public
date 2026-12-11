@@ -111,12 +111,12 @@ function PlainAttachments({ eventId, task, writable, busy, run, onError }: {
       {writable && (
         <div className="flex items-center gap-3 text-xs">
           {!task.linkOnly && <button type="button" disabled={busy} onClick={() => picker.current?.click()} className="inline-flex items-center gap-1 text-slate-500 hover:text-bssc-purple"><Paperclip className="size-3.5" />Attach file</button>}
-          <button type="button" onClick={() => { setLinkOpen((v) => !v); setLink({ name: "", url: "" }); }} className="inline-flex items-center gap-1 text-slate-500 hover:text-bssc-purple"><Link2 className="size-3.5" />{task.linkOnly ? (/rundown|script mc/i.test(task.title) ? "Add Google Docs link" : "Add link (form, bit.ly, Drive)") : "Add link"}</button>
+          <button type="button" onClick={() => { setLinkOpen((v) => !v); setLink({ name: "", url: "" }); }} className="inline-flex items-center gap-1 text-slate-500 hover:text-bssc-purple"><Link2 className="size-3.5" />{task.linkOnly ? (/docs link only/i.test(task.accept) ? "Add Google Docs link" : "Add link (form, bit.ly, Drive)") : "Add link"}</button>
         </div>
       )}
       {linkOpen && (
         <div className="flex flex-col gap-1.5 rounded-lg border border-dashed border-slate-300 p-2">
-          <input className={inputCls} placeholder={task.linkOnly && /rundown|script mc/i.test(task.title) ? "https://docs.google.com/document/..." : "https://drive.google.com/..."} value={link.url} onChange={(e) => setLink({ ...link, url: e.target.value })} />
+          <input className={inputCls} placeholder={task.linkOnly && /docs link only/i.test(task.accept) ? "https://docs.google.com/document/..." : "https://drive.google.com/..."} value={link.url} onChange={(e) => setLink({ ...link, url: e.target.value })} />
           <div className="flex gap-2">
             <input className={inputCls} placeholder="Label (optional)" value={link.name} onChange={(e) => setLink({ ...link, name: e.target.value })} />
             <Btn variant="primary" disabled={!link.url.trim() || busy} onClick={() => run(task.id, async () => { await addTaskLink(eventId, task.id, link); setLinkOpen(false); })}>Add</Btn>

@@ -16,6 +16,9 @@ export type UserProfile = {
   roleId?: number
   // Additional roles besides the main one (role).
   extraRoles?: string[]
+  // YYYY-MM-DD and phone, filled in by Excom; empty when not set yet.
+  birthDate?: string
+  phone?: string
 }
 
 export type SessionUser = UserProfile & {

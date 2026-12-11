@@ -90,16 +90,16 @@ export const EventBadge = ({ status }: { status: EventStatus }) => (
   <Badge tone={EVENT_TONE[status]} className={status === "finished" ? "text-slate-600" : ""}>{eventStatusLabel[status]}</Badge>
 );
 
-export function Pills<T extends string>({ items, value, onChange }: { items: { key: T; label: string; count?: number }[]; value: T; onChange: (k: T) => void }) {
+export function Pills<T extends string>({ items, value, onChange }: { items: { key: T; label: string; count?: number; icon?: React.ReactNode; disabled?: boolean; title?: string }[]; value: T; onChange: (k: T) => void }) {
   return (
     <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-0.5 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
       {items.map((i) => {
         const on = value === i.key;
         return (
-          <button key={i.key} onClick={() => onChange(i.key)}
+          <button key={i.key} onClick={() => !i.disabled && onChange(i.key)} disabled={i.disabled} title={i.title} aria-disabled={i.disabled}
             className={cn("flex h-[35px] shrink-0 items-center gap-2 whitespace-nowrap rounded-lg border px-3.5 text-sm font-medium transition",
-              on ? "border-[#CDBBE3] bg-[#F3EEF9] text-bssc-purple" : "border-slate-200 bg-white text-slate-500 hover:bg-slate-50")}>
-            {i.label}
+              i.disabled ? "cursor-not-allowed border-slate-200 bg-slate-50 text-slate-400" : on ? "border-[#CDBBE3] bg-[#F3EEF9] text-bssc-purple" : "border-slate-200 bg-white text-slate-500 hover:bg-slate-50")}>
+            {i.icon}{i.label}
             {i.count !== undefined && (
               <span className={cn("rounded-full px-[7px] py-px text-[11px] leading-[13px] font-semibold", on ? "bg-bssc-purple text-white" : "bg-slate-100 text-slate-500")}>{i.count}</span>
             )}

@@ -37,6 +37,18 @@ export async function listActivity(limit = 15): Promise<RequestActivity[]> {
   return res.data.items;
 }
 
+export type DesignPerson = { userId: string; fullname: string; label: string };
+export type DesignTeam = { member: boolean; canManage: boolean; members: DesignPerson[]; candidates: DesignPerson[] };
+
+export async function getDesignTeam(): Promise<DesignTeam> {
+  const res = await api.get("/api/design-team");
+  return res.data;
+}
+
+export async function setDesignMember(userId: string, member: boolean): Promise<void> {
+  await api[member ? "put" : "delete"](`/api/design-team/${userId}`);
+}
+
 export async function listRequests(q: RequestQuery): Promise<RequestPage> {
   const res = await api.get("/api/requests", { params: q });
   return res.data;
@@ -78,6 +90,11 @@ export async function uploadRequestFile(id: string, file: File): Promise<Request
   // Let the browser set the multipart boundary.
   const res = await api.post(`/api/requests/${id}/files`, body, { headers: { "Content-Type": "multipart/form-data" } });
   return res.data;
+}
+
+// Draft only: deletes the ticket and its files. A linked event step can be sent again afterwards.
+export async function deleteRequest(id: string): Promise<void> {
+  await api.delete(`/api/requests/${id}`);
 }
 
 export async function removeRequestFile(id: string, fileId: string): Promise<void> {

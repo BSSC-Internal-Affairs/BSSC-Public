@@ -16,7 +16,7 @@ const parse = (iso: string) => { const [y, m, d] = iso.split("-").map(Number); r
 
 // One-year timeline of every event: just the event name, its dates and the months.
 export function EventTimeline({ statusFilter = "all" }: { statusFilter?: string }) {
-  const { events } = useDemo();
+  const { events, can } = useDemo();
   const now = new Date();
   const [year, setYear] = useState(now.getFullYear());
   const from = dayOf(year, 0, 1);
@@ -57,20 +57,24 @@ export function EventTimeline({ statusFilter = "all" }: { statusFilter?: string 
         const s = Math.max(parse(e.start), from), t = Math.min(parse(e.end) + 1, to);
         const left = pct(s), right = pct(t);
         const labelLeft = left > 70;
+        // Only members of the event and people who can manage events may open it.
+        const open = e.mine || can("event.update");
+        const Wrap: React.ElementType = open ? Link : "div";
+        const linkProps = open ? { href: `/dashboard/event/${e.id}` } : {};
         return (
           <div key={e.id} className="flex border-t border-slate-200">
-            <Link href={`/dashboard/event/${e.id}`} className="flex h-14 w-[160px] shrink-0 flex-col sm:w-[230px] justify-center border-r border-slate-200 px-5 hover:bg-slate-50">
+            <Wrap {...linkProps} className={cn("flex h-14 w-[160px] shrink-0 flex-col sm:w-[230px] justify-center border-r border-slate-200 px-5", open && "hover:bg-slate-50")}>
               <span className="truncate text-sm font-semibold text-slate-900">{e.title}</span>
               <span className="truncate text-xs text-slate-500">{fmtRange(e.start, e.end)}</span>
-            </Link>
+            </Wrap>
             <div className="relative h-14 flex-1">
               {grid}
               {todayLine}
-              <Link href={`/dashboard/event/${e.id}`} title={`${e.title}: ${fmtRange(e.start, e.end)}`}
+              <Wrap {...linkProps} title={`${e.title}: ${fmtRange(e.start, e.end)}`}
                 className={cn("absolute top-1/2 h-3 -translate-y-1/2 rounded-full", BAR[e.status])}
                 style={{ left: `${left}%`, width: `max(${right - left}%, 10px)` }} />
-              <Link href={`/dashboard/event/${e.id}`} className="absolute top-1/2 -translate-y-1/2 text-xs font-medium whitespace-nowrap text-slate-700 hover:text-bssc-purple"
-                style={labelLeft ? { right: `calc(${100 - left}% + 8px)` } : { left: `calc(${right}% + 8px)` }}>{e.title}</Link>
+              <Wrap {...linkProps} className={cn("absolute top-1/2 -translate-y-1/2 text-xs font-medium whitespace-nowrap text-slate-700", open && "hover:text-bssc-purple")}
+                style={labelLeft ? { right: `calc(${100 - left}% + 8px)` } : { left: `calc(${right}% + 8px)` }}>{e.title}</Wrap>
             </div>
           </div>
         );

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { notFound, useParams, useRouter } from "next/navigation";
+import { notFound, useParams, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { PersonSelect } from "@/components/protected/demo/person-select";
 import { DateListPicker } from "@/components/protected/demo/date-list-picker";
@@ -14,22 +14,26 @@ import type { Committee as CommitteeData, DirectoryPerson } from "@/model/event"
 import { listRequests } from "@/service/request.service";
 import { RequestBadge } from "@/components/protected/ticket/request-ui";
 import type { RequestTicket } from "@/model/request";
-import { Calendar, ChevronLeft, FileText, User, Users, X } from "lucide-react";
+import { Calendar, ChevronLeft, Lock, User, Users, X } from "lucide-react";
 import { useDemo } from "@/context/demo.context";
 import { Committee, Paperworks, Timeline } from "@/components/protected/demo/event-flow";
 import { EVENT_KIND, EventKind, PIC_LABEL, TEAM_PIC, TEAM_ROLES, fmtRange, TEAM_NAME } from "@/lib/demo";
 import { fmtDates } from "@/lib/event-utils";
 import { cn } from "@/lib/utils";
-import { FileOpen } from "@/components/protected/demo/file-preview";
+import { RichText } from "@/components/protected/ticket/rich-text";
+import { guidelineLines, TemplateLinks } from "@/components/protected/library/library-ui";
+import { useLibrary } from "@/components/protected/library/use-library";
+import { ExcomTodo } from "@/components/protected/event/excom-todo";
 import { Badge, Btn, Card, Field, EventBadge, Page, Pills, inputCls } from "@/components/protected/demo/ui";
 
-const TABS = ["Divisions", "Tasks", "Tickets", "Paperworks", "Timeline", "About"] as const;
+const TABS = ["Divisions", "Tasks", "Tickets", "Paperworks", "Timeline", "About", "EXCOM"] as const;
 type Tab = (typeof TABS)[number];
 const Label = ({ children }: { children: React.ReactNode }) => <div className="text-[11px] leading-[13px] font-semibold text-slate-400 uppercase">{children}</div>;
 
 function EventDetail() {
   const { eventId } = useParams<{ eventId: string }>();
-  const { events, setEvents, scopes, can, has, user, users, teamMembers, setTeamMembers } = useDemo();
+  const { events, setEvents, can, has, user, profile, users, teamMembers, setTeamMembers } = useDemo();
+  const library = useLibrary();
   const [editing, setEditing] = useState(false);
   const router = useRouter();
   const [cancelling, setCancelling] = useState(false);
@@ -44,7 +48,9 @@ function EventDetail() {
   const [directory, setDirectory] = useState<DirectoryPerson[]>([]);
   const [memberErr, setMemberErr] = useState("");
   const [pickRole, setPickRole] = useState(TEAM_ROLES[1]);
-  const [tab, setTab] = useState<Tab>("Divisions");
+  // ?tab=EXCOM (e.g. from the dashboard to-do) opens that tab straight away.
+  const wanted = useSearchParams().get("tab");
+  const [tab, setTab] = useState<Tab>(() => (TABS as readonly string[]).includes(wanted ?? "") ? (wanted as Tab) : "Divisions");
   const [team, setTeam] = useState("");
   const ev = events.find((e) => e.id === eventId);
   if (!ev) notFound();
@@ -77,9 +83,17 @@ function EventDetail() {
     listRequests({ eventId: ev.id, limit: 100 }).then((r) => setEvTickets(r.items)).catch(() => {});
   }, [ev?.id]);
   const summaryOnly = !ev.mine && !can("event.update");
+  // Who is sending, for the email guide (e.g. the layout to SSO).
+  const myName = profile?.fullname ?? user?.name ?? "";
+  const senderRole = ev.pmId === user?.id || (!!myName && ev.leadership.pm === myName) ? `Project Manager of ${ev.title}`
+    : myName && ev.leadership.secretary === myName ? `Secretary of ${ev.title}`
+    : myName && ev.leadership.treasurer === myName ? `Treasurer of ${ev.title}`
+    : "Staff of Event & SPK";
   // Paperworks and the event-level Tasks are only for the PM, Secretary, Treasurer and EXCOM.
   const paperAccess = real ? !!taskData?.access.event.update : can("event.manage");
   const paperTab = (t: Tab) => t === "Tasks" || t === "Paperworks";
+  // The EXCOM tab (to-do list) is only for EXCOM.
+  const excomAccess = real && has("ticket.review_all") && !!taskData?.access.manage;
   const canManage = can("event.update") || has("event.manage") || (!!user && ev.pmId === user.id);
   const idByName = (n: string) => directory.find((u) => u.fullname === n)?.userId ?? users.find((u) => u.name === n)?.id ?? "";
   const openEdit = () => {
@@ -114,9 +128,9 @@ function EventDetail() {
   };
   const keyOf = (team: string) => `${ev.id}:${team}`;
   const membersOf = (team: string) => teamMembers[keyOf(team)] ?? [];
-  const paperEdit = canManage || ev.teams.some((t) => isCoord(t));
   const total = ev.teams.reduce((n, t) => n + membersOf(t).length, 0);
   const isCoord = (team: string) => !!user && membersOf(team).some((m) => m.role === "Coordinator" && (m.userId === user.id || m.name === user.name));
+  const paperEdit = canManage || ev.teams.some((t) => isCoord(t));
   const committeeOf = (team: string) => committees.find((c) => c.name === TEAM_NAME[team]);
   const memberCall = async (fn: () => Promise<void>) => {
     setMemberErr("");
@@ -210,7 +224,7 @@ function EventDetail() {
         </div>
       </Card>
 
-      <Pills items={TABS.filter((t) => paperAccess || !paperTab(t)).map((t) => ({ key: t, label: tabLabel(t) }))} value={tab} onChange={setTab} />
+      <Pills items={TABS.filter((t) => paperAccess || !paperTab(t)).map((t) => ({ key: t, label: tabLabel(t), icon: t === "EXCOM" ? <Lock className="size-3.5" aria-label="EXCOM only" /> : undefined, disabled: t === "EXCOM" && !excomAccess, title: t === "EXCOM" ? (excomAccess ? undefined : "Only EXCOM can open this tab") : undefined }))} value={tab} onChange={setTab} />
 
       {tab === "Divisions" && (
         <div className="flex flex-col gap-4">
@@ -239,7 +253,8 @@ function EventDetail() {
 
           {/* Step 2: work on it. To-do on the left, people and references on the right */}
           {(() => {
-            const scope = scopes.find((s) => s.id === `event-${division}`);
+            const content = library.find(`event-${division}`);
+            const guideline = guidelineLines(content);
             const members = membersOf(division);
             const isManaging = managing === division && canManage;
             const tk = evTickets.filter((t) => t.divisionName === TEAM_NAME[division]);
@@ -255,7 +270,8 @@ function EventDetail() {
                   </div>
                   {summaryOnly ? <span className="text-sm text-slate-400">Only members of this event can see the to-do list.</span>
                     : !c || !taskData || !acc ? <span className="text-sm text-slate-400">{real ? "Loading to-dos..." : "To-dos are available for saved events."}</span>
-                    : <DivisionTasks key={division} eventId={ev.id} eventName={ev.title} committeeId={c.committeeId} tasks={taskData.tasks} canUpdate={acc.update} canEdit={acc.edit} locked={ev.status === "cancelled"} reload={reloadTasks} />}
+                    : <DivisionTasks key={division} eventId={ev.id} eventName={ev.title} committeeId={c.committeeId} tasks={taskData.tasks} canUpdate={acc.update} canEdit={acc.edit} locked={ev.status === "cancelled"} reload={reloadTasks}
+                        start={ev.dates?.[0] ?? ev.start} end={ev.dates?.[ev.dates.length - 1] ?? ev.end} senderName={myName} senderRole={senderRole} />}
                 </Card>
 
                 <div className="flex flex-col gap-4">
@@ -299,7 +315,7 @@ function EventDetail() {
                         {isManaging && (
                           <div className="flex flex-col gap-2 rounded-lg border border-dashed border-slate-300 p-3">
                             <PersonSelect value={pick} onChange={setPick} placeholder="Select a person"
-                              options={directory.filter((u) => !members.some((m) => m.userId === u.userId)).map((u) => ({ id: u.userId, name: u.fullname }))} />
+                              options={directory.filter((u) => !members.some((m) => m.userId === u.userId)).map((u) => ({ id: u.userId, name: u.fullname, label: u.label }))} />
                             <div className="flex gap-2">
                               <select value={pickRole} onChange={(e) => setPickRole(e.target.value)} className={inputCls}>
                                 {TEAM_ROLES.map((r) => <option key={r}>{r}</option>)}
@@ -326,23 +342,11 @@ function EventDetail() {
                     {!tk.length && <span className="text-sm text-slate-400">No tickets yet.</span>}
                   </Card>
 
-                  {!!(scope?.guidelines.length || scope?.templates.length) && (
+                  {!!(guideline.length || content?.templates.length) && (
                     <Card className="flex flex-col gap-1.5 p-5">
                       <Label>Guidelines and templates</Label>
-                      {scope?.guidelines.map((g) => (
-                        <FileOpen key={g.title} name={`${g.title}.pdf`} className="-mx-2 flex w-[calc(100%+1rem)] items-center gap-2.5 rounded-lg px-2 py-1.5 text-left hover:bg-slate-50">
-                          <FileText className="size-4 shrink-0 text-slate-500" />
-                          <span className="flex-1 truncate text-sm text-slate-900">{g.title}</span>
-                          <Badge tone="slate">Guideline</Badge>
-                        </FileOpen>
-                      ))}
-                      {scope?.templates.map((t) => (
-                        <FileOpen key={t.name} name={t.name} className="-mx-2 flex w-[calc(100%+1rem)] items-center gap-2.5 rounded-lg px-2 py-1.5 text-left hover:bg-slate-50">
-                          <FileText className="size-4 shrink-0 text-slate-500" />
-                          <span className="flex-1 truncate text-sm text-slate-900">{t.name}</span>
-                          <Badge tone="purple">Template</Badge>
-                        </FileOpen>
-                      ))}
+                      {!!guideline.length && <div className="mb-1"><RichText text={content?.guideline?.body ?? ""} /></div>}
+                      <TemplateLinks files={content?.templates ?? []} />
                     </Card>
                   )}
                 </div>
@@ -363,8 +367,10 @@ function EventDetail() {
           {!evTickets.length && <li className="px-3 py-3 text-sm text-slate-500">No tickets yet.</li>}
         </ul></Card>
       )}
+      {tab === "EXCOM" && excomAccess && !taskData && <Card className="p-5 text-sm text-slate-400">Loading EXCOM to-dos...</Card>}
+      {tab === "EXCOM" && excomAccess && taskData && <ExcomTodo eventId={ev.id} tasks={taskData.tasks} start={ev.dates?.[0] ?? ev.start} end={ev.dates?.[ev.dates.length - 1] ?? ev.end} locked={ev.status === "cancelled"} reload={reloadTasks} />}
       {tab === "Paperworks" && paperAccess && <Paperworks ev={ev} onOpenTasks={() => setTab("Tasks")} />}
-      {tab === "Timeline" && <Timeline ev={ev} canEdit={paperEdit} canReview={can("ticket.review")} />}
+      {tab === "Timeline" && <Timeline ev={ev} canEdit={paperEdit} canReview={can("ticket.review")} tasks={paperAccess && !summaryOnly ? taskData?.tasks : undefined} isExcom={excomAccess} onOpenTasks={() => setTab("Tasks")} />}
       {tab === "About" && (
         <div className="flex flex-col gap-4">
           <Card className="p-5 text-sm leading-relaxed text-slate-700">
@@ -395,7 +401,7 @@ function EventDetail() {
                 {([["pm", "Project Manager"], ["secretary", "Secretary"], ["treasurer", "Treasurer"]] as const).map(([k, label]) => (
                   <Field key={k} label={label}>
                     <PersonSelect value={f[k]} emptyLabel="Not assigned" disabled={k === "pm" ? !has("event.manage") : !canManage}
-                      onChange={(id) => setF({ ...f, [k]: id })} options={directory.map((u) => ({ id: u.userId, name: u.fullname }))} />
+                      onChange={(id) => setF({ ...f, [k]: id })} options={directory.map((u) => ({ id: u.userId, name: u.fullname, label: u.label }))} />
                   </Field>
                 ))}
               </div>

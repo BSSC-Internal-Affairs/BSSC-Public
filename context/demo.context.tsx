@@ -48,7 +48,6 @@ type DemoContextValue = {
   roles: DemoRole[];
   setRoles: React.Dispatch<React.SetStateAction<DemoRole[]>>;
   scopes: Scope[];
-  setScopes: React.Dispatch<React.SetStateAction<Scope[]>>;
   articles: Article[];
   setArticles: React.Dispatch<React.SetStateAction<Article[]>>;
   publicEvents: PublicEvent[];
@@ -97,7 +96,7 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
   const [roles, setRoles] = useState(seed.roles);
   const [tickets, setTickets] = useState(seed.tickets);
   const [events, setEvents] = useState(seed.events);
-  const [scopes, setScopes] = useState(seed.scopes);
+  const scopes = seed.scopes;
   const [articles, setArticles] = useState(seed.website.articles);
   const [publicEvents, setPublicEvents] = useState(seed.website.publicEvents);
   const [feedbacks, setFeedbacks] = useState(seed.website.feedbacks);
@@ -186,7 +185,7 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
       // With a real session the API permissions decide; the demo role only applies without one.
       canDivision: (s) => (profile ? apiCanDivision(profile.permissions, s, { division: profile.division, subdivision: profile.subdivision }) : canSeeDivision(role, s)),
       canSubdivision: (d, s) => (profile ? apiCanSubdivision(profile.permissions, d, s, { division: profile.division, subdivision: profile.subdivision }) : canSeeSubdivision(role, d, s)),
-      tickets, setTickets, events, setEvents, roles, setRoles, scopes, setScopes,
+      tickets, setTickets, events, setEvents, roles, setRoles, scopes,
       articles, setArticles, publicEvents, setPublicEvents, feedbacks, setFeedbacks,
       gallery, setGallery, achievements, setAchievements, siteStats, setSiteStats, comments, setComments,
     };

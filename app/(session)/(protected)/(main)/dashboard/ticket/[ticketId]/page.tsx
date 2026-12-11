@@ -1,15 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { ChevronLeft, FileText, Paperclip, Send, X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { fmtDate } from "@/lib/demo";
 import { Badge, Btn, Card, Page } from "@/components/protected/demo/ui";
+import { RichEditor } from "@/components/protected/ticket/rich-editor";
+import { RichDescription } from "@/components/protected/ticket/rich-description";
 import { FilePreview, RequestBadge, fileProblem, shortDateTime, sizeLabel } from "@/components/protected/ticket/request-ui";
 import { cn } from "@/lib/utils";
 import {
-  commentRequest, downloadRequestFile, getRequest, removeRequestFile, requestError, reviewRequest,
+  commentRequest, deleteRequest, downloadRequestFile, getRequest, removeRequestFile, requestError, reviewRequest,
   submitRequest, updateRequest, uploadRequestFile,
 } from "@/service/request.service";
 import { MAX_FILES, RequestDecision, RequestFile, RequestMessage, RequestView } from "@/model/request";
@@ -43,6 +45,8 @@ export default function TicketDetailPage() {
   const [review, setReview] = useState("");
   const [busy, setBusy] = useState(false);
   const [replyFiles, setReplyFiles] = useState<File[]>([]);
+  const router = useRouter();
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
   const [preview, setPreview] = useState<RequestFile | null>(null);
 
@@ -81,7 +85,16 @@ export default function TicketDetailPage() {
   const can = (a: string) => actions.includes(a);
   const draft = t.status === "draft";
   const canEditFiles = access.owner && can("edit");
-  const sentTo = t.recipient === "excom" ? "Excom" : t.recipient === "external-affairs" ? "External Affairs" : `${t.divisionName || "Division"} Manager or Vice Manager`;
+  const sentTo = t.recipient === "excom" ? "Excom" : t.recipient === "design-revision" ? "Team Design Revision" : `${t.divisionName || "Division"} Manager or Vice Manager`;
+
+  // Draft actions: the description is the first message, so a draft is submitted straight from the description card.
+  const deleteControl = can("delete") && (confirmDelete ? (
+    <span className="flex flex-wrap items-center gap-2 rounded-lg bg-red-50 px-3 py-1.5 text-[13px] text-red-700">
+      Delete this draft and its attachments?
+      <button type="button" disabled={busy} className="font-semibold underline" onClick={() => void run(async () => { await deleteRequest(t.id); router.push(t.eventId ? `/dashboard/event/${t.eventId}` : "/dashboard/ticket"); })}>Yes, delete</button>
+      <button type="button" className="text-slate-600 underline" onClick={() => setConfirmDelete(false)}>Keep</button>
+    </span>
+  ) : <Btn disabled={busy} onClick={() => setConfirmDelete(true)}>Delete draft</Btn>);
 
   function pickReplyFiles(list: FileList | null) {
     const picked = Array.from(list ?? []);
@@ -117,19 +130,21 @@ export default function TicketDetailPage() {
       <div className="flex flex-col gap-6 xl:flex-row xl:items-start">
         <div className="flex min-w-0 flex-1 flex-col gap-6">
           <Card className="flex flex-col gap-3 p-5">
-            <h2 className="text-base font-semibold text-slate-900">Description</h2>
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-base font-semibold text-slate-900">Description</h2>
+              {canEditFiles && editing === null && <Btn onClick={() => setEditing(t.description)}>Edit description</Btn>}
+            </div>
             {editing === null ? (
-              <p className="text-sm leading-[19px] whitespace-pre-wrap text-slate-700">{t.description || "No description."}</p>
+              t.description ? <RichDescription text={t.description} /> : <p className="text-sm text-slate-500">No description.</p>
             ) : (
               <div className="flex flex-col gap-2">
-                <textarea className={cn(taCls, "min-h-[120px]")} maxLength={5000} value={editing} onChange={(e) => setEditing(e.target.value)} />
+                <RichEditor label="Description" minHeight={320} maxLength={5000} value={editing} onChange={setEditing} />
                 <div className="flex gap-2">
                   <Btn variant="primary" disabled={busy} onClick={() => void run(() => updateRequest(t.id, { description: editing }), () => setEditing(null))}>Save description</Btn>
                   <Btn onClick={() => setEditing(null)}>Cancel</Btn>
                 </div>
               </div>
             )}
-            {canEditFiles && editing === null && <button type="button" onClick={() => setEditing(t.description)} className="self-start text-[13px] font-medium text-bssc-purple">Edit description</button>}
             <div className="flex flex-wrap gap-2">
               {files.filter((f) => f.messageId === null).map((f) => (
                 <Chip key={f.id} file={f} onOpen={() => setPreview(f)}
@@ -142,11 +157,20 @@ export default function TicketDetailPage() {
                 </label>
               )}
             </div>
+            {draft && can("submit") && (
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-3.5">
+                <p className="text-xs text-slate-500">This description is your first message. No extra comment needed. Check it, then submit.</p>
+                <div className="flex flex-wrap items-center gap-2">
+                  {deleteControl}
+                  <Btn variant="primary" disabled={busy || editing !== null} onClick={() => void run(() => submitRequest(t.id, ""))}><Send className="size-4" />Submit ticket</Btn>
+                </div>
+              </div>
+            )}
           </Card>
 
           <Card className="overflow-hidden">
             <div className="px-5 pt-[18px] pb-3.5"><h2 className="text-base font-semibold text-slate-900">Conversation</h2></div>
-            {messages.length === 0 && <div className="border-t border-slate-200 px-5 py-4 text-sm text-slate-500">No messages yet.</div>}
+            {messages.length === 0 && <div className="border-t border-slate-200 px-5 py-4 text-sm text-slate-500">{draft ? "Nothing sent yet. The description above is your first message: submit the ticket and EXCOM sees it as it is." : "No messages yet."}</div>}
             {messages.map((m) => {
               const d = DECISION[m.kind];
               return (
@@ -170,7 +194,7 @@ export default function TicketDetailPage() {
                 </div>
               );
             })}
-            {(can("submit") || can("comment")) && (
+            {!draft && (can("submit") || can("comment")) && (
               <div className="flex flex-col gap-3 border-t border-slate-200 px-5 pt-4 pb-5">
                 <div className="text-[13px] font-semibold text-slate-900">{can("submit") ? (draft ? "Submit this ticket" : "Reply and resubmit") : "Add a comment"}</div>
                 <textarea className={taCls} maxLength={2000} placeholder={can("submit") && !draft ? "Describe what you changed..." : "Write a message..."} value={reply} onChange={(e) => setReply(e.target.value)} />

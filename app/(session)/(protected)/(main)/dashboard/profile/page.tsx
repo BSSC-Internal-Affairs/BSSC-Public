@@ -5,17 +5,31 @@ import { useDemo } from "@/context/demo.context";
 import { apiErrorMessage, apiErrorStatus } from "@/lib/api-error";
 import { org } from "@/lib/demo";
 import { setAccessToken } from "@/lib/token-store";
-import { updatePassword } from "@/service/auth.service";
+import { updateOwnProfile, updatePassword } from "@/service/auth.service";
 import { Avatar, Badge, Btn, Card, Field, Page, PageHeader, inputCls } from "@/components/protected/demo/ui";
 
 export default function ProfilePage() {
-  const { user, profile, users, setUsers } = useDemo();
-  const [name, setName] = useState(user?.name ?? "");
-  const [phone, setPhone] = useState(user?.phone ?? "");
+  const { user, profile, users } = useDemo();
   const [pw, setPw] = useState({ cur: "", next: "", again: "" });
-  const [msg, setMsg] = useState("");
   const [pwMsg, setPwMsg] = useState("");
   const [pwBusy, setPwBusy] = useState(false);
+  const [info, setInfo] = useState({ birthDate: profile?.birthDate ?? "", phone: profile?.phone ?? "" });
+  const [base, setBase] = useState(info); // what the server holds, to know when there is something to save
+  const [infoMsg, setInfoMsg] = useState("");
+  const [infoBusy, setInfoBusy] = useState(false);
+  // The session profile is loaded before this page, but fill the form again if it arrives later.
+  const [synced, setSynced] = useState(!!profile);
+  if (profile && !synced) { setSynced(true); const v = { birthDate: profile.birthDate ?? "", phone: profile.phone ?? "" }; setInfo(v); setBase(v); }
+  const saveInfo = async () => {
+    setInfoBusy(true); setInfoMsg("");
+    try {
+      const saved = await updateOwnProfile({ birthDate: info.birthDate, phone: info.phone.trim() });
+      setInfo(saved);
+      setBase(saved);
+      setInfoMsg("Saved.");
+    } catch (err) { setInfoMsg(apiErrorMessage(err, "Could not save your details.")); }
+    finally { setInfoBusy(false); }
+  };
   if (!user) return null;
   const divName = org.divisions.find((d) => d.slug === user?.division)?.name ?? "None";
   const approvers = user?.division && user.role === "activist"
@@ -24,10 +38,6 @@ export default function ProfilePage() {
   const roleNames = profile ? [profile.role, ...(profile.extraRoles ?? [])].filter(Boolean) : [];
   const place = profile ? [profile.division, profile.subdivision].filter(Boolean).join(" / ") || "None" : divName;
 
-  const save = () => {
-    setUsers((p) => p.map((u) => (u.id === user.id ? { ...u, name: name.trim() || u.name, phone } : u)));
-    setMsg("Profile saved.");
-  };
   const changePw = async () => {
     if (!pw.cur || !pw.next) return setPwMsg("Fill in your current and new password.");
     if (pw.next.length < 8) return setPwMsg("New password must be at least 8 characters.");
@@ -63,15 +73,19 @@ export default function ProfilePage() {
           <Card className="p-4 sm:p-6">
             <h2 className="mb-4 text-base font-semibold text-slate-900">Personal information</h2>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Full name"><input className={inputCls} value={name} onChange={(e) => { setName(e.target.value); setMsg(""); }} /></Field>
-              <Field label="Phone"><input className={inputCls} value={phone} onChange={(e) => { setPhone(e.target.value); setMsg(""); }} placeholder="08xxxxxxxxxx" /></Field>
+              <Field label="Full name"><input className={`${inputCls} bg-slate-50 text-slate-500`} value={user.name} disabled /></Field>
+              <Field label="Phone"><input className={inputCls} value={info.phone} maxLength={30} placeholder="08xxxxxxxxxx" onChange={(e) => { setInfo({ ...info, phone: e.target.value }); setInfoMsg(""); }} /></Field>
+              <Field label="Date of birth"><input type="date" className={inputCls} value={info.birthDate} min="1950-01-01" max={new Date().toISOString().slice(0, 10)} onChange={(e) => { setInfo({ ...info, birthDate: e.target.value }); setInfoMsg(""); }} /></Field>
               <Field label="Email"><input className={`${inputCls} bg-slate-50 text-slate-500`} value={user.email} disabled /></Field>
               <Field label={roleNames.length > 1 ? "Roles" : "Role"}><input className={`${inputCls} bg-slate-50 text-slate-500`} value={roleNames.join(", ")} disabled /></Field>
               <Field label="Division"><input className={`${inputCls} bg-slate-50 text-slate-500`} value={place} disabled /></Field>
               {approvers.length > 0 && <Field label="Tickets reviewed by"><input className={`${inputCls} bg-slate-50 text-slate-500`} value={approvers.map((a) => `${a.name} (${a.role === "manager" ? "Manager" : "Vice Manager"})`).join(", ")} disabled /></Field>}
             </div>
-            <p className="mt-2 text-xs text-slate-500">Email, role and division are set by Excom.</p>
-            <div className="mt-4 flex items-center gap-3"><Btn variant="primary" onClick={save}>Save changes</Btn>{msg && <span className="text-sm text-slate-500">{msg}</span>}</div>
+            <p className="mt-2 text-xs text-slate-500">Your name, email, role and division are set by Excom. Your birthday is shown to External Affairs as day and month only.</p>
+            <div className="mt-4 flex items-center gap-3">
+              <Btn variant="primary" disabled={infoBusy || (info.birthDate === base.birthDate && info.phone === base.phone)} onClick={saveInfo}>{infoBusy ? "Saving..." : "Save changes"}</Btn>
+              {infoMsg && <span className="text-sm text-slate-500" role="status">{infoMsg}</span>}
+            </div>
           </Card>
 
           <Card className="p-4 sm:p-6">

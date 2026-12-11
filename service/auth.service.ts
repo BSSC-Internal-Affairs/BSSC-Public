@@ -32,7 +32,15 @@ export async function getMyProfile(): Promise<SessionUser> {
     roleId: typeof profile.roleId === 'number' ? profile.roleId : undefined,
     extraRoles: Array.isArray(profile.extraRoles) ? profile.extraRoles : [],
     permissions: Array.isArray(profile.permissions) ? profile.permissions : [],
+    birthDate: profile.birthDate ?? '',
+    phone: profile.phone ?? '',
   }
+}
+
+// Members fill in their own date of birth (YYYY-MM-DD, or '' to clear) and phone.
+export async function updateOwnProfile(input: { birthDate: string; phone: string }): Promise<{ birthDate: string; phone: string }> {
+  const res = await api.put('/api/user/me/profile', input)
+  return { birthDate: res.data.birthDate ?? '', phone: res.data.phone ?? '' }
 }
 
 // Forgot-password flow: request-otp -> submit-otp (returns a reset token) -> reset-password.

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { isAxiosError } from "axios";
 import { Loader2, CheckCircle2, AlertCircle, Mail, MapPin, Instagram } from "lucide-react";
 import { validateEmail } from "@/lib/utils";
 import { submitContactFeedback } from "@/service/feedback.service";
@@ -81,9 +82,10 @@ export default function ContactPage() {
                 phone: "",
                 feedback: "",
             });
-        } catch {
+        } catch (err) {
             setStatus("error");
-            setFeedbackMsg("Failed to send feedback. Please try again later.");
+            const msg = isAxiosError(err) ? (err.response?.data as { error?: string } | undefined)?.error : undefined;
+            setFeedbackMsg(msg || "Failed to send feedback. Please try again later.");
         }
     };
 

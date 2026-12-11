@@ -3,16 +3,25 @@
 import { notFound, useParams } from "next/navigation";
 import { useDemo } from "@/context/demo.context";
 import { org } from "@/lib/demo";
-import { BackCrumb, Badge, Card, CardHeadRow, DownloadLink, FileRow, ManagedChip, Page } from "@/components/protected/demo/ui";
+import { GuidelineText, TemplateList } from "@/components/protected/library/library-ui";
+import { MembersCard, RecentFeedbackCard } from "@/components/protected/library/unit-ui";
+import { useUnits } from "@/components/protected/library/use-units";
+import { useLibrary } from "@/components/protected/library/use-library";
+import { BackCrumb, Badge, Card, CardHeadRow, ManagedChip, Page } from "@/components/protected/demo/ui";
 
 export default function SubdivisionPage() {
   const { division, subdivision } = useParams<{ division: string; subdivision: string }>();
   const { canSubdivision, scopes } = useDemo();
+  const library = useLibrary();
+  const units = useUnits();
   const div = org.divisions.find((d) => d.slug === division);
   const sub = div?.subdivisions.find((s) => s.slug === subdivision);
   if (!div || !sub) notFound();
   if (!canSubdivision(div.slug, sub.slug)) return <Page><p className="text-sm text-slate-500">You do not have access to this sub-division.</p></Page>;
   const scope = scopes.find((s) => s.id === `${div.slug}/${sub.slug}`)!;
+  const content = library.find(scope.id);
+  const unit = units.find(scope.id);
+  const stat = (v?: number) => (unit && v !== undefined ? v : "-");
 
   return (
     <Page>
@@ -27,22 +36,28 @@ export default function SubdivisionPage() {
         </div>
         <ManagedChip />
       </div>
+      {library.error && <p className="text-sm text-red-600" role="alert">{library.error}</p>}
+      <div className="grid grid-cols-3 gap-3 sm:gap-4">
+        {([["Members", unit?.memberCount], ["Guideline points", unit?.guidelinePoints], ["Templates", unit?.templates]] as const).map(([l, v]) => (
+          <Card key={l} className="flex flex-col gap-1.5 px-5 py-[18px]">
+            <span className="text-[13px] font-medium text-slate-500">{l}</span>
+            <span className="text-[24px] leading-[30px] font-bold text-slate-900 sm:text-[28px] sm:leading-[34px]">{stat(v)}</span>
+          </Card>
+        ))}
+      </div>
       <div className="flex flex-col gap-6 xl:flex-row xl:items-start">
         <Card className="min-w-0 flex-1 overflow-hidden">
           <CardHeadRow title={scope.guidelineTitle} />
-          {scope.sections.map((s) => (
-            <div key={s.title} className="flex flex-col gap-3 border-t border-slate-200 px-5 pt-4 pb-6">
-              <h3 className="text-[15px] leading-[18px] font-semibold text-slate-900">{s.title}</h3>
-              {s.lines.map((l) => (
-                <div key={l} className="flex gap-2.5 text-sm leading-[17px]"><span className="text-slate-500">-</span><span className="text-slate-700">{l}</span></div>
-              ))}
-            </div>
-          ))}
+          <GuidelineText scope={content} loading={library.loading} />
         </Card>
-        <Card className="w-full shrink-0 xl:w-[420px] overflow-hidden">
+        <div className="flex w-full shrink-0 flex-col gap-6 xl:w-[420px]">
+        {sub.slug === "partnership" && <RecentFeedbackCard />}
+        <MembersCard unit={unit} loading={units.loading} />
+        <Card className="overflow-hidden">
           <CardHeadRow title={`${sub.name} templates`} />
-          {scope.templates.map((t) => <FileRow key={t.name} name={t.name} updated={t.updated} action={<DownloadLink />} />)}
+          <TemplateList scopeId={scope.id} scope={content} loading={library.loading} />
         </Card>
+        </div>
       </div>
     </Page>
   );

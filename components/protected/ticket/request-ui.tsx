@@ -18,7 +18,7 @@ export function fileProblem(f: File): string | null {
   const ext = f.name.split(".").pop()?.toLowerCase() ?? "";
   if (!FILE_EXTENSIONS.includes(ext)) return `${f.name}: file type is not allowed`;
   if (f.size === 0) return `${f.name}: file is empty`;
-  if (f.size > MAX_FILE_BYTES) return `${f.name}: larger than 10 MB`;
+  if (f.size > MAX_FILE_BYTES) return `${f.name}: larger than 50 MB`;
   return null;
 }
 

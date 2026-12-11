@@ -9,6 +9,7 @@ import { listRequests } from "@/service/request.service";
 import { listTasks } from "@/service/eventtask.service";
 import { EventTask } from "@/model/eventtask";
 import { RequestTicket } from "@/model/request";
+import { useBirthdays } from "@/components/protected/library/use-birthdays";
 import { DemoSchedule, fmtDate, getBirthdaysInMonth } from "@/lib/demo";
 import { cn } from "@/lib/utils";
 
@@ -46,6 +47,7 @@ export function DeadlineCalendar({
   showBirthdays = false,
   extraSchedules = [],
 }: DeadlineCalendarProps) {
+  const birthdayList = useBirthdays(showBirthdays);
   // Real data: events from the event API and ticket deadlines from the ticket API.
   const [events, setEvents] = useState<EventRow[]>([]);
   const [tickets, setTickets] = useState<RequestTicket[]>([]);
@@ -129,7 +131,7 @@ export function DeadlineCalendar({
         [next.getFullYear(), next.getMonth()],
       ];
       for (const [yy, mm] of monthPairs) {
-        for (const { date, birthday } of getBirthdaysInMonth(yy, mm)) {
+        for (const { date, birthday } of getBirthdaysInMonth(birthdayList, yy, mm)) {
           const divLabel = birthday.subdivision
             ? `${birthday.division} · ${birthday.subdivision}`
             : birthday.division;
@@ -147,7 +149,7 @@ export function DeadlineCalendar({
     }
 
     return list.sort((a, b) => a.date.localeCompare(b.date));
-  }, [events, tickets, tasks, extraSchedules, showBirthdays, view.y, view.m]);
+  }, [events, tickets, tasks, extraSchedules, showBirthdays, birthdayList, view.y, view.m]);
 
   const move = (by: number) =>
     setView(({ y, m }) => {

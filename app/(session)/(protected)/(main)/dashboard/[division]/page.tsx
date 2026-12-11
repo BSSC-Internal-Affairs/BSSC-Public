@@ -4,17 +4,35 @@ import Link from "next/link";
 import { notFound, useParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { ArrowRight, BellRing, Cake, X } from "lucide-react";
+import { GuidelineText, TemplateList } from "@/components/protected/library/library-ui";
+import { MembersCard, RecentFeedbackCard } from "@/components/protected/library/unit-ui";
+import { useBirthdays } from "@/components/protected/library/use-birthdays";
+import { useUnits } from "@/components/protected/library/use-units";
+import { useLibrary } from "@/components/protected/library/use-library";
 import { useDemo } from "@/context/demo.context";
 import { fmtDate, getUpcomingBirthdays, org, schedules } from "@/lib/demo";
-import { Avatar, Badge, Card, CardHeadRow, DownloadLink, FileRow, ManagedChip, Page } from "@/components/protected/demo/ui";
+import { Avatar, Badge, Card, CardHeadRow, ManagedChip, Page } from "@/components/protected/demo/ui";
 import { DeadlineCalendar } from "@/components/protected/demo/deadline-calendar";
 import { TopActions } from "@/components/protected/demo/top-actions";
+import { DesignTeamCard } from "@/components/protected/ticket/design-team-card";
 import { cn } from "@/lib/utils";
 
 export default function DivisionPage() {
   const { division } = useParams<{ division: string }>();
-  const { canDivision, canSubdivision, scopes } = useDemo();
+  const { canDivision, canSubdivision, scopes, has } = useDemo();
+  const library = useLibrary();
+  const units = useUnits();
   const [alertDismissed, setAlertDismissed] = useState(false);
+
+  const isExternalDiv = division === "external-affairs";
+  const seeBirthdays = isExternalDiv && has("birthday.view");
+  const birthdayList = useBirthdays(seeBirthdays);
+  const upcomingBirthdays = useMemo(() => (seeBirthdays ? getUpcomingBirthdays(birthdayList, 30) : []), [seeBirthdays, birthdayList]);
+  const soonBirthdays = useMemo(() => upcomingBirthdays.filter((b) => b.daysUntil <= 7), [upcomingBirthdays]);
+  const externalSchedules = useMemo(
+    () => (isExternalDiv ? schedules.filter((s) => s.division === "external-affairs") : []),
+    [isExternalDiv],
+  );
 
   const div = org.divisions.find((d) => d.slug === division);
   if (!div) notFound();
@@ -23,20 +41,17 @@ export default function DivisionPage() {
   const isExternal = div.slug === "external-affairs";
   const scope = scopes.find((s) => s.id === div.slug)!;
   // Only the sub-divisions this member may open; the others are hidden.
-  const subs = div.subdivisions.filter((s) => canSubdivision(div.slug, s.slug)).map((s) => ({ ...s, scope: scopes.find((x) => x.id === `${div.slug}/${s.slug}`)! }));
+  const subs = div.subdivisions.filter((s) => canSubdivision(div.slug, s.slug)).map((s) => ({ ...s, unit: units.find(`${div.slug}/${s.slug}`) }));
+  const content = library.find(scope.id);
+  const unit = units.find(scope.id);
+  const num = (v?: number) => (unit && v !== undefined ? v : "-");
   const stats = [
-    ["Sub-divisions", subs.length],
-    ["Members", scope.stats?.members ?? 0],
-    ["Guidelines", scope.guidelines.length],
-    ["Templates", scope.stats?.templates ?? scope.templates.length],
+    ["Sub-divisions", num(unit?.subdivisions)],
+    ["Members", num(unit?.memberCount)],
+    ["Guideline points", num(unit?.guidelinePoints)],
+    ["Templates", num(unit?.templates)],
   ];
 
-  const upcomingBirthdays = useMemo(() => (isExternal ? getUpcomingBirthdays(30) : []), [isExternal]);
-  const soonBirthdays = useMemo(() => upcomingBirthdays.filter((b) => b.daysUntil <= 7), [upcomingBirthdays]);
-  const externalSchedules = useMemo(
-    () => (isExternal ? schedules.filter((s) => s.division === "external-affairs") : []),
-    [isExternal],
-  );
 
   const countdownLabel = (days: number) =>
     days === 0 ? "Hari ini!" : days === 1 ? "Besok" : `${days} hari lagi`;
@@ -61,7 +76,7 @@ export default function DivisionPage() {
         </div>
       </div>
 
-      {isExternal && soonBirthdays.length > 0 && !alertDismissed && (
+      {isExternal && has("birthday.view") && soonBirthdays.length > 0 && !alertDismissed && (
         <div
           role="status"
           className="flex items-start gap-3.5 rounded-xl border border-[#CDBBE3] bg-[#F3EEF9] px-5 py-4"
@@ -104,7 +119,7 @@ export default function DivisionPage() {
 
       <div className="flex flex-col gap-6 xl:flex-row xl:items-start">
         <div className="flex min-w-0 flex-1 flex-col gap-6">
-          {isExternal && (
+          {isExternal && has("birthday.view") && (
             <Card className="overflow-hidden">
               <div className="flex items-center justify-between px-5 pt-[18px] pb-3.5">
                 <div className="flex items-center gap-2">
@@ -160,14 +175,13 @@ export default function DivisionPage() {
 
           <Card className="overflow-hidden">
             <CardHeadRow title="Division guidelines" />
-            {scope.guidelines.map((g) => (
-              <FileRow key={g.title} name={g.title} updated={g.updated} action={<Link href="/dashboard/excom/guidelines" className="text-[13px] font-medium text-bssc-purple">Read</Link>} />
-            ))}
+            <GuidelineText scope={content} loading={library.loading} />
           </Card>
           <Card className="overflow-hidden">
             <CardHeadRow title="Division templates" />
-            {scope.templates.map((t) => <FileRow key={t.name} name={t.name} updated={t.updated} action={<DownloadLink />} />)}
+            <TemplateList scopeId={scope.id} scope={content} loading={library.loading} />
           </Card>
+          {isExternal && <RecentFeedbackCard />}
         </div>
 
         <div className="flex w-full shrink-0 xl:w-[400px] flex-col gap-6">
@@ -178,13 +192,15 @@ export default function DivisionPage() {
               extraSchedules={externalSchedules}
             />
           )}
+          {isExternal && <DesignTeamCard />}
+          <MembersCard unit={unit} loading={units.loading} />
           <Card className="overflow-hidden">
             <CardHeadRow title="Sub-divisions" />
             {subs.map((s) => (
               <div key={s.slug} className="flex items-center gap-3 border-t border-slate-200 px-5 py-4">
                 <div className="flex flex-1 flex-col gap-0.5">
                   <span className="text-[15px] leading-[18px] font-semibold text-slate-900">{s.name}</span>
-                  <span className="text-xs text-slate-500">{s.scope.guidelines.length} guidelines, {s.scope.templates.length} templates</span>
+                  <span className="text-xs text-slate-500">{s.unit?.memberCount ?? "-"} members, {s.unit?.guidelinePoints ?? "-"} guideline points, {s.unit?.templates ?? "-"} templates</span>
                 </div>
                 <Link href={`/dashboard/${div.slug}/${s.slug}`} className="flex items-center gap-1 text-[13px] font-medium text-bssc-purple">Open<ArrowRight className="size-3.5" /></Link>
               </div>

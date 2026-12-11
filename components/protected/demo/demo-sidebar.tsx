@@ -3,9 +3,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { BookOpen, Calendar, FileText, Globe, LayoutDashboard, LogOut, MessageSquare, Shield, UserCog, Users } from "lucide-react";
+import { useEffect, useState } from "react";
+import { BookOpen, Calendar, FileText, Globe, Palette, LayoutDashboard, LogOut, MessageSquare, Shield, UserCog, Users } from "lucide-react";
 import { useDemo } from "@/context/demo.context";
 import { org } from "@/lib/demo";
+import { getDesignTeam } from "@/service/request.service";
 import { cn } from "@/lib/utils";
 import { Avatar } from "./ui";
 
@@ -18,6 +20,9 @@ export type NavSection = { title?: string; links: NavLink[] };
 export function useNavSections(): NavSection[] {
   const { can, has, canDivision } = useDemo();
   const divisions = org.divisions.filter((d) => canDivision(d.slug));
+  // Team Design Revision page: for its members, and for whoever manages the team.
+  const [designAccess, setDesignAccess] = useState(false);
+  useEffect(() => { getDesignTeam().then((t) => setDesignAccess(t.member || t.canManage)).catch(() => {}); }, []);
   const sections: NavSection[] = [{
     links: [
       { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
@@ -28,20 +33,21 @@ export function useNavSections(): NavSection[] {
   if (divisions.length > 0) {
     sections.push({ title: "Divisions", links: divisions.map((d) => ({ href: `/dashboard/${d.slug}`, icon: DIV_ICON[d.icon as keyof typeof DIV_ICON], label: d.name })) });
   }
+  const website: NavLink[] = [];
   if (can("content.manage")) {
-    sections.push({
-      title: "Website",
-      links: [
-        { href: "/dashboard/website/articles", icon: FileText, label: "Articles" },
-        { href: "/dashboard/website/public-events", icon: FileText, label: "Public events" },
-        { href: "/dashboard/website/gallery", icon: FileText, label: "Gallery" },
-        { href: "/dashboard/website/achievements", icon: FileText, label: "Achievements" },
-        { href: "/dashboard/feedback", icon: FileText, label: "Feedback" },
-      ],
-    });
+    website.push(
+      { href: "/dashboard/website/articles", icon: FileText, label: "Articles" },
+      { href: "/dashboard/website/public-events", icon: FileText, label: "Public events" },
+      { href: "/dashboard/website/gallery", icon: FileText, label: "Gallery" },
+      { href: "/dashboard/website/achievements", icon: FileText, label: "Achievements" },
+    );
   }
+  if (has("feedback.view")) website.push({ href: "/dashboard/feedback", icon: FileText, label: "Feedback" });
+  if (designAccess) website.push({ href: "/dashboard/website/design-revision", icon: Palette, label: "Design Revision" });
+  if (website.length > 0) sections.push({ title: "Website", links: website });
   const excom: NavLink[] = [];
   if (has("user.view")) excom.push({ href: "/dashboard/excom/accounts", icon: UserCog, label: "Pengaturan akun" });
+  if (has("user.view")) excom.push({ href: "/dashboard/excom/members", icon: Users, label: "Data anggota" });
   if (has("role.view")) excom.push({ href: "/dashboard/excom/roles", icon: Shield, label: "Role dan izin" });
   if (can("guideline.manage")) excom.push({ href: "/dashboard/excom/guidelines", icon: FileText, label: "Guideline dan template" });
   if (excom.length > 0) sections.push({ title: "Excom", links: excom });

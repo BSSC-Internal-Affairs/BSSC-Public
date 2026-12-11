@@ -1,192 +1,32 @@
 {
   "scopes": [
     {
+      "id": "design-revision",
+      "group": "Review teams",
+      "name": "Team Design Revision",
+      "label": "Review team / Design Revision",
+      "guidelineTitle": "Design Revision guideline"
+    },
+    {
       "id": "event-event-spk",
       "group": "Event teams",
       "name": "Event & SPK",
       "label": "Event team / Event & SPK",
-      "guidelineTitle": "Event & SPK guideline",
-      "guidelines": [
-        {
-          "title": "Division introduction",
-          "updated": "12 Nov"
-        },
-        {
-          "title": "Event & SPK guideline",
-          "updated": "12 Nov"
-        }
-      ],
-      "templates": [
-        {
-          "name": "Template ToR.docx",
-          "updated": "12 Nov"
-        },
-        {
-          "name": "Template Laporan Akhir Kegiatan.docx",
-          "updated": "3 Oct"
-        }
-      ],
-      "sections": [
-        {
-          "title": "Role of the division",
-          "lines": [
-            "Responsible for the flow and execution of the event and makes sure every activity follows the plan.",
-            "PIC Division: overseen by the Project Manager."
-          ]
-        },
-        {
-          "title": "Before event",
-          "lines": [
-            "Terms of Reference (ToR)",
-            "Presentation Material (if any)",
-            "Script MC"
-          ]
-        },
-        {
-          "title": "After event",
-          "lines": [
-            "Laporan Penanggung Jawaban",
-            "Event Review"
-          ]
-        }
-      ],
-      "editLines": [
-        "Responsible for the flow and execution of the event and makes sure every activity follows the plan.",
-        "PIC Division: overseen by the Project Manager.",
-        "Before event: Terms of Reference (ToR), Presentation Material (if any), Script MC",
-        "After event: Laporan Penanggung Jawaban, Event Review"
-      ]
+      "guidelineTitle": "Event & SPK guideline"
     },
     {
       "id": "event-pubdoc-and",
       "group": "Event teams",
       "name": "Pubdoc & AnD",
       "label": "Event team / Pubdoc & AnD",
-      "guidelineTitle": "Pubdoc & AnD guideline",
-      "guidelines": [
-        {
-          "title": "Division introduction",
-          "updated": "12 Nov"
-        },
-        {
-          "title": "Pubdoc & AnD guideline",
-          "updated": "12 Nov"
-        }
-      ],
-      "templates": [
-        {
-          "name": "Poster template.psd",
-          "updated": "12 Nov"
-        },
-        {
-          "name": "Template BSSC 16th Presidency",
-          "updated": "3 Oct"
-        }
-      ],
-      "sections": [
-        {
-          "title": "Role of the division",
-          "lines": [
-            "Designs the visual look of the event: promotional materials, decorations, photo and video documentation.",
-            "PIC Division: overseen by the Treasurer."
-          ]
-        },
-        {
-          "title": "Before event",
-          "lines": [
-            "Poster",
-            "Banner",
-            "Cue Card MC",
-            "Proposal Partnership (design)",
-            "Social Media Contents",
-            "Optional: logo event, certificate, virtual background, videography (teaser, trailer, after movie), merchandise"
-          ]
-        },
-        {
-          "title": "After event",
-          "lines": [
-            "Laporan Penanggung Jawaban",
-            "Event Recap",
-            "After Movie",
-            "Documentation Report"
-          ]
-        }
-      ],
-      "editLines": [
-        "Designs the visual look of the event: promotional materials, decorations, photo and video documentation.",
-        "PIC Division: overseen by the Treasurer.",
-        "Before event: Poster, Banner, Cue Card MC, Proposal Partnership (design), Social Media Contents, Optional: logo event, certificate, virtual background, videography (teaser, trailer, after movie), merchandise",
-        "After event: Laporan Penanggung Jawaban, Event Recap, After Movie, Documentation Report"
-      ]
+      "guidelineTitle": "Pubdoc & AnD guideline"
     },
     {
       "id": "event-partnership-kr",
       "group": "Event teams",
       "name": "Partnership & KR",
       "label": "Event team / Partnership & KR",
-      "guidelineTitle": "Partnership & KR guideline",
-      "guidelines": [
-        {
-          "title": "Division introduction",
-          "updated": "12 Nov"
-        },
-        {
-          "title": "Partnership & KR guideline",
-          "updated": "12 Nov"
-        }
-      ],
-      "templates": [
-        {
-          "name": "Template Proposal.docx",
-          "updated": "12 Nov"
-        },
-        {
-          "name": "Template MoA.docx",
-          "updated": "3 Oct"
-        },
-        {
-          "name": "Template Surat Undangan.docx",
-          "updated": "3 Oct"
-        },
-        {
-          "name": "Template Laporan Penanggung Jawaban.docx",
-          "updated": "1 Sep"
-        }
-      ],
-      "sections": [
-        {
-          "title": "Role of the division",
-          "lines": [
-            "Connects the event with external parties, manages registration and consumption.",
-            "PIC Division: overseen by the Secretary."
-          ]
-        },
-        {
-          "title": "Before event",
-          "lines": [
-            "Partnership Proposal (contents)",
-            "MoA",
-            "Registration Form",
-            "Entry & Exit Ticket"
-          ]
-        },
-        {
-          "title": "After event",
-          "lines": [
-            "Laporan Penanggung Jawaban",
-            "Media Coverage",
-            "MoA Recap",
-            "Sales Report (if any)",
-            "Registration & Attendance Report"
-          ]
-        }
-      ],
-      "editLines": [
-        "Connects the event with external parties, manages registration and consumption.",
-        "PIC Division: overseen by the Secretary.",
-        "Before event: Partnership Proposal (contents), MoA, Registration Form, Entry & Exit Ticket",
-        "After event: Laporan Penanggung Jawaban, Media Coverage, MoA Recap, Sales Report (if any), Registration & Attendance Report"
-      ]
+      "guidelineTitle": "Partnership & KR guideline"
     },
     {
       "id": "internal-affairs",
@@ -194,145 +34,24 @@
       "name": "Internal Affairs",
       "label": "Internal Affairs",
       "guidelineTitle": "Internal Affairs guideline",
-      "guidelines": [
-        {
-          "title": "Sample guideline 1",
-          "updated": "12 Nov"
-        },
-        {
-          "title": "Sample guideline 2",
-          "updated": "3 Oct"
-        },
-        {
-          "title": "Sample guideline 3",
-          "updated": "20 Sep"
-        }
-      ],
-      "templates": [
-        {
-          "name": "Sample template A.docx",
-          "updated": "12 Nov"
-        },
-        {
-          "name": "Sample template B.xlsx",
-          "updated": "3 Oct"
-        },
-        {
-          "name": "Sample template C.pptx",
-          "updated": "1 Sep"
-        }
-      ],
       "stats": {
         "members": 24,
         "templates": 5
-      },
-      "sections": [
-        {
-          "title": "Working agreements",
-          "lines": [
-            "Sample guideline text for this division.",
-            "Excom edits it from the Guidelines and templates menu.",
-            "Members of Internal Affairs read it here."
-          ]
-        }
-      ],
-      "editLines": [
-        "Sample guideline text for this division.",
-        "Excom edits it here; Internal Affairs members read it on the division dashboard.",
-        "Changes apply immediately for members."
-      ]
+      }
     },
     {
       "id": "internal-affairs/hrd",
       "group": "Divisions",
       "name": "HRD",
       "label": "Internal Affairs / HRD",
-      "guidelineTitle": "HRD guideline",
-      "guidelines": [
-        {
-          "title": "Sample guideline 1",
-          "updated": "12 Nov"
-        },
-        {
-          "title": "Sample guideline 2",
-          "updated": "3 Oct"
-        }
-      ],
-      "templates": [
-        {
-          "name": "Sample template A.docx",
-          "updated": "12 Nov"
-        },
-        {
-          "name": "Sample template B.xlsx",
-          "updated": "3 Oct"
-        },
-        {
-          "name": "Sample template C.pptx",
-          "updated": "1 Sep"
-        }
-      ],
-      "sections": [
-        {
-          "title": "Working agreements",
-          "lines": [
-            "Sample guideline text for this sub-division.",
-            "Excom edits it from the Guidelines and templates menu.",
-            "Members of HRD read it here."
-          ]
-        }
-      ],
-      "editLines": [
-        "Sample guideline text for this sub-division.",
-        "Excom edits it here; HRD members read it on their sub-division page.",
-        "Changes apply immediately for members."
-      ]
+      "guidelineTitle": "HRD guideline"
     },
     {
       "id": "internal-affairs/itdm",
       "group": "Divisions",
       "name": "ITDM",
       "label": "Internal Affairs / ITDM",
-      "guidelineTitle": "ITDM guideline",
-      "guidelines": [
-        {
-          "title": "Sample guideline 1",
-          "updated": "12 Nov"
-        },
-        {
-          "title": "Sample guideline 2",
-          "updated": "3 Oct"
-        },
-        {
-          "title": "Sample guideline 3",
-          "updated": "20 Sep"
-        }
-      ],
-      "templates": [
-        {
-          "name": "Sample template A.docx",
-          "updated": "12 Nov"
-        },
-        {
-          "name": "Sample template B.xlsx",
-          "updated": "3 Oct"
-        }
-      ],
-      "sections": [
-        {
-          "title": "Working agreements",
-          "lines": [
-            "Sample guideline text for this sub-division.",
-            "Excom edits it from the Guidelines and templates menu.",
-            "Members of ITDM read it here."
-          ]
-        }
-      ],
-      "editLines": [
-        "Sample guideline text for this sub-division.",
-        "Excom edits it here; ITDM members read it on their sub-division page.",
-        "Changes apply immediately for members."
-      ]
+      "guidelineTitle": "ITDM guideline"
     },
     {
       "id": "external-affairs",
@@ -340,137 +59,24 @@
       "name": "External Affairs",
       "label": "External Affairs",
       "guidelineTitle": "External Affairs guideline",
-      "guidelines": [
-        {
-          "title": "Sample guideline 1",
-          "updated": "12 Nov"
-        },
-        {
-          "title": "Sample guideline 2",
-          "updated": "3 Oct"
-        },
-        {
-          "title": "Sample guideline 3",
-          "updated": "20 Sep"
-        }
-      ],
-      "templates": [
-        {
-          "name": "Sample template A.docx",
-          "updated": "12 Nov"
-        },
-        {
-          "name": "Sample template B.xlsx",
-          "updated": "3 Oct"
-        },
-        {
-          "name": "Sample template C.pptx",
-          "updated": "1 Sep"
-        }
-      ],
       "stats": {
         "members": 18,
         "templates": 4
-      },
-      "sections": [
-        {
-          "title": "Working agreements",
-          "lines": [
-            "Sample guideline text for this division.",
-            "Excom edits it from the Guidelines and templates menu.",
-            "Members of External Affairs read it here."
-          ]
-        }
-      ],
-      "editLines": [
-        "Sample guideline text for this division.",
-        "Excom edits it here; External Affairs members read it on the division dashboard.",
-        "Changes apply immediately for members."
-      ]
+      }
     },
     {
       "id": "external-affairs/creative",
       "group": "Divisions",
       "name": "Creative",
       "label": "External Affairs / Creative",
-      "guidelineTitle": "Creative guideline",
-      "guidelines": [
-        {
-          "title": "Sample guideline 1",
-          "updated": "12 Nov"
-        },
-        {
-          "title": "Sample guideline 2",
-          "updated": "3 Oct"
-        }
-      ],
-      "templates": [
-        {
-          "name": "Sample template A.docx",
-          "updated": "12 Nov"
-        },
-        {
-          "name": "Sample template B.xlsx",
-          "updated": "3 Oct"
-        }
-      ],
-      "sections": [
-        {
-          "title": "Working agreements",
-          "lines": [
-            "Sample guideline text for this sub-division.",
-            "Excom edits it from the Guidelines and templates menu.",
-            "Members of Creative read it here."
-          ]
-        }
-      ],
-      "editLines": [
-        "Sample guideline text for this sub-division.",
-        "Excom edits it here; Creative members read it on their sub-division page.",
-        "Changes apply immediately for members."
-      ]
+      "guidelineTitle": "Creative guideline"
     },
     {
       "id": "external-affairs/partnership",
       "group": "Divisions",
       "name": "Partnership",
       "label": "External Affairs / Partnership",
-      "guidelineTitle": "Partnership guideline",
-      "guidelines": [
-        {
-          "title": "Sample guideline 1",
-          "updated": "12 Nov"
-        },
-        {
-          "title": "Sample guideline 2",
-          "updated": "3 Oct"
-        }
-      ],
-      "templates": [
-        {
-          "name": "Sample template A.docx",
-          "updated": "12 Nov"
-        },
-        {
-          "name": "Sample template B.xlsx",
-          "updated": "3 Oct"
-        }
-      ],
-      "sections": [
-        {
-          "title": "Working agreements",
-          "lines": [
-            "Sample guideline text for this sub-division.",
-            "Excom edits it from the Guidelines and templates menu.",
-            "Members of Partnership read it here."
-          ]
-        }
-      ],
-      "editLines": [
-        "Sample guideline text for this sub-division.",
-        "Excom edits it here; Partnership members read it on their sub-division page.",
-        "Changes apply immediately for members."
-      ]
+      "guidelineTitle": "Partnership guideline"
     },
     {
       "id": "self-development",
@@ -478,179 +84,31 @@
       "name": "Self Development",
       "label": "Self Development",
       "guidelineTitle": "Self Development guideline",
-      "guidelines": [
-        {
-          "title": "Sample guideline 1",
-          "updated": "12 Nov"
-        },
-        {
-          "title": "Sample guideline 2",
-          "updated": "3 Oct"
-        },
-        {
-          "title": "Sample guideline 3",
-          "updated": "20 Sep"
-        }
-      ],
-      "templates": [
-        {
-          "name": "Sample template A.docx",
-          "updated": "12 Nov"
-        },
-        {
-          "name": "Sample template B.xlsx",
-          "updated": "3 Oct"
-        },
-        {
-          "name": "Sample template C.pptx",
-          "updated": "1 Sep"
-        }
-      ],
       "stats": {
         "members": 30,
         "templates": 4
-      },
-      "sections": [
-        {
-          "title": "Working agreements",
-          "lines": [
-            "Sample guideline text for this division.",
-            "Excom edits it from the Guidelines and templates menu.",
-            "Members of Self Development read it here."
-          ]
-        }
-      ],
-      "editLines": [
-        "Sample guideline text for this division.",
-        "Excom edits it here; Self Development members read it on the division dashboard.",
-        "Changes apply immediately for members."
-      ]
+      }
     },
     {
       "id": "self-development/social",
       "group": "Divisions",
       "name": "Social",
       "label": "Self Development / Social",
-      "guidelineTitle": "Social guideline",
-      "guidelines": [
-        {
-          "title": "Sample guideline 1",
-          "updated": "12 Nov"
-        },
-        {
-          "title": "Sample guideline 2",
-          "updated": "3 Oct"
-        }
-      ],
-      "templates": [
-        {
-          "name": "Sample template A.docx",
-          "updated": "12 Nov"
-        },
-        {
-          "name": "Sample template B.xlsx",
-          "updated": "3 Oct"
-        }
-      ],
-      "sections": [
-        {
-          "title": "Working agreements",
-          "lines": [
-            "Sample guideline text for this sub-division.",
-            "Excom edits it from the Guidelines and templates menu.",
-            "Members of Social read it here."
-          ]
-        }
-      ],
-      "editLines": [
-        "Sample guideline text for this sub-division.",
-        "Excom edits it here; Social members read it on their sub-division page.",
-        "Changes apply immediately for members."
-      ]
+      "guidelineTitle": "Social guideline"
     },
     {
       "id": "self-development/sport",
       "group": "Divisions",
       "name": "Sport",
       "label": "Self Development / Sport",
-      "guidelineTitle": "Sport guideline",
-      "guidelines": [
-        {
-          "title": "Sample guideline 1",
-          "updated": "12 Nov"
-        },
-        {
-          "title": "Sample guideline 2",
-          "updated": "3 Oct"
-        }
-      ],
-      "templates": [
-        {
-          "name": "Sample template A.docx",
-          "updated": "12 Nov"
-        },
-        {
-          "name": "Sample template B.xlsx",
-          "updated": "3 Oct"
-        }
-      ],
-      "sections": [
-        {
-          "title": "Working agreements",
-          "lines": [
-            "Sample guideline text for this sub-division.",
-            "Excom edits it from the Guidelines and templates menu.",
-            "Members of Sport read it here."
-          ]
-        }
-      ],
-      "editLines": [
-        "Sample guideline text for this sub-division.",
-        "Excom edits it here; Sport members read it on their sub-division page.",
-        "Changes apply immediately for members."
-      ]
+      "guidelineTitle": "Sport guideline"
     },
     {
       "id": "self-development/art",
       "group": "Divisions",
       "name": "Art",
       "label": "Self Development / Art",
-      "guidelineTitle": "Art guideline",
-      "guidelines": [
-        {
-          "title": "Sample guideline 1",
-          "updated": "12 Nov"
-        },
-        {
-          "title": "Sample guideline 2",
-          "updated": "3 Oct"
-        }
-      ],
-      "templates": [
-        {
-          "name": "Sample template A.docx",
-          "updated": "12 Nov"
-        },
-        {
-          "name": "Sample template B.xlsx",
-          "updated": "3 Oct"
-        }
-      ],
-      "sections": [
-        {
-          "title": "Working agreements",
-          "lines": [
-            "Sample guideline text for this sub-division.",
-            "Excom edits it from the Guidelines and templates menu.",
-            "Members of Art read it here."
-          ]
-        }
-      ],
-      "editLines": [
-        "Sample guideline text for this sub-division.",
-        "Excom edits it here; Art members read it on their sub-division page.",
-        "Changes apply immediately for members."
-      ]
+      "guidelineTitle": "Art guideline"
     }
   ]
 }

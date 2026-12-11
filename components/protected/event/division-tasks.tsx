@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { ChevronDown, Send, X } from "lucide-react";
-import { Badge, Btn, Field, Pills, inputCls } from "@/components/protected/demo/ui";
+import { ChevronDown, Mail, Send, X } from "lucide-react";
+import { Badge, Btn, Pills } from "@/components/protected/demo/ui";
 import { RequestBadge } from "@/components/protected/ticket/request-ui";
+import { EmailGuide } from "@/components/protected/event/email-guide";
 import { TaskAttachments } from "@/components/protected/event/task-attachments";
 import { requestError } from "@/service/request.service";
 import { EventTask, TaskPhase, TaskStatus } from "@/model/eventtask";
@@ -16,16 +18,17 @@ const LABEL: Record<TaskStatus, string> = { todo: "To do", progress: "In progres
 const PHASE: Record<TaskPhase, string> = { before: "Before event", after: "After event" };
 
 // To-do list of one division, split in Before event / After event. Document items need an attached file or link before they can be Done.
-export function DivisionTasks({ eventId, eventName, committeeId, tasks, canUpdate, canEdit, locked, reload }: {
+export function DivisionTasks({ eventId, eventName, committeeId, tasks, canUpdate, canEdit, locked, reload, start = "", end = "", senderName = "", senderRole = "" }: {
   eventId: string; eventName: string; committeeId: string; tasks: EventTask[]; canUpdate: boolean; canEdit: boolean; locked: boolean;
-  reload: () => Promise<void>;
+  reload: () => Promise<void>; start?: string; end?: string; senderName?: string; senderRole?: string;
 }) {
   const [phase, setPhase] = useState<TaskPhase>("before");
+  const [guideId, setGuideId] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState("");
   const [title, setTitle] = useState("");
   const [needsFile, setNeedsFile] = useState(false);
-  const [sending, setSending] = useState<{ task: EventTask; title: string; message: string } | null>(null);
+  const router = useRouter();
 
   const mine = tasks.filter((t) => t.committeeId === committeeId);
   const progress = (p: TaskPhase) => {
@@ -51,21 +54,22 @@ export function DivisionTasks({ eventId, eventName, committeeId, tasks, canUpdat
     })();
   };
 
-  // Design approval: one ticket to External Affairs holding every document of this phase.
+  // Design approval: one ticket to Team Design Revision holding every document of this phase.
   const docsFor = (t: EventTask) => mine.filter((x) => x.phase === t.phase && x.step === "" && x.needsFile);
   const missingFor = (t: EventTask) => docsFor(t).filter((x) => !x.optional && x.files.length === 0).map((x) => x.title);
-  const send = () => {
-    if (!sending) return;
-    const { task, title, message } = sending;
+  // No dialog: the draft ticket is created with a ready-made request letter and opened right away.
+  const send = (task: EventTask) => {
     setError(""); setBusy(task.id);
     void (async () => {
-      try { await sendToExcom(eventId, task.id, { title, message }); setSending(null); }
-      catch (e) {
-        const data = (e as { response?: { data?: { ticketId?: string } } }).response?.data;
-        if (data?.ticketId) setSending(null);
-        setError(requestError(e, "Could not send to External Affairs."));
+      try {
+        const r = await sendToExcom(eventId, task.id, { title: "", message: "" });
+        router.push(`/dashboard/ticket/${r.ticketId}`);
+        return;
+      } catch (e) {
+        setError(requestError(e, "Could not create the request to Team Design Revision."));
       }
-      finally { setBusy(""); await reload().catch(() => {}); }
+      setBusy("");
+      await reload().catch(() => {});
     })();
   };
 
@@ -79,18 +83,18 @@ export function DivisionTasks({ eventId, eventName, committeeId, tasks, canUpdat
               <span className="text-sm font-semibold text-slate-900">{t.title}</span>
               {t.requestStatus && <RequestBadge status={t.requestStatus} />}
             </div>
-            <p className="text-xs text-slate-500">Every design (poster, banner, social media, and so on) needs External Affairs approval. Attach the designs above (.pdf, or a link for Canva and videos), then the coordinator sends them in one ticket.</p>
+            <p className="text-xs text-slate-500">Every design (poster, banner, social media, and so on) needs Team Design Revision approval. Attach the designs above (.pdf, or a link for Canva and videos), then anyone in Pubdoc & AnD sends them in one ticket.</p>
             {t.requestId && (
               <Link href={`/dashboard/ticket/${t.requestId}`} className="w-fit text-xs font-medium text-bssc-purple hover:underline">
-                {t.requestStatus === "revision" ? "External Affairs asked for a revision: open the ticket" : t.requestStatus === "draft" ? "Open the draft ticket" : "Open ticket"}
+                {t.requestStatus === "revision" ? "Team Design Revision asked for a revision: open the ticket" : t.requestStatus === "draft" ? "Open the draft ticket" : "Open ticket"}
               </Link>
             )}
-            {!t.requestStatus && !t.canUpdate && <p className="text-xs text-slate-400">Only the division coordinator can send this.</p>}
+            {!t.requestStatus && !t.canUpdate && <p className="text-xs text-slate-400">Only Pubdoc & AnD members and the event leads can send this.</p>}
                 {canSend && (
               <div className="flex flex-wrap items-center gap-2">
                 <Btn variant="primary" disabled={busy === t.id || absent.length > 0}
-                  onClick={() => setSending({ task: t, title: `${PHASE[t.phase]} designs – ${eventName}`, message: "" })}>
-                  {t.requestStatus === "rejected" ? "Send again" : "Send to External Affairs"}
+                  onClick={() => send(t)}>
+                  {t.requestStatus === "rejected" ? "Send again" : "Send to Team Design Revision"}
                 </Btn>
                 {absent.length > 0 && <span className="text-[11px] text-slate-400">Missing: {absent.join(", ")}</span>}
               </div>
@@ -130,6 +134,11 @@ export function DivisionTasks({ eventId, eventName, committeeId, tasks, canUpdat
                       {t.needsFile && <Badge tone={missing ? "yellow" : "green"}>{t.slots?.length ? (missing ? `${slotMiss} link${slotMiss === 1 ? "" : "s"} missing` : "Links complete") : missing ? (t.linkOnly ? "Link required" : "File required") : (t.linkOnly ? "Link added" : "File attached")}</Badge>}
                     </div>
                     <TaskAttachments eventId={eventId} task={t} writable={writable(t)} busy={busy === t.id} run={run} onError={setError} />
+                    {t.directTo && (
+                      <button type="button" onClick={() => setGuideId(t.id)} className="inline-flex w-fit items-center gap-1.5 rounded-lg border border-[#CDBBE3] bg-[#F3EEF9] px-3 py-1.5 text-xs font-medium text-bssc-purple hover:bg-[#EDE7F6]">
+                        <Mail className="size-3.5" />Email guide for {t.directTo}
+                      </button>
+                    )}
                   </div>
                   {canEdit && !locked && !t.linked && (
                   <button type="button" disabled={busy === t.id} onClick={() => run(t.id, () => updateTask(eventId, t.id, { optional: !t.optional }))}
@@ -165,28 +174,13 @@ export function DivisionTasks({ eventId, eventName, committeeId, tasks, canUpdat
         {!list.length && !sends.length && <span className="py-1 text-sm text-slate-400">No to-dos for this phase.</span>}
         {sends.map(sendCard)}
       </div>
-      {sending && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-3 sm:p-6" onClick={() => setSending(null)} role="dialog" aria-modal="true" aria-label="Send to External Affairs">
-          <div className="flex w-full max-w-lg flex-col gap-4 rounded-2xl bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
-            <div>
-              <h3 className="text-lg font-bold text-slate-900">Send designs to External Affairs</h3>
-              <p className="mt-1 text-sm text-slate-500">This creates a ticket for External Affairs with the files below attached. You follow up on it from the ticket.</p>
-            </div>
-            <Field label="Ticket title"><input className={inputCls} value={sending.title} onChange={(e) => setSending({ ...sending, title: e.target.value })} /></Field>
-            <Field label="Message (optional)">
-              <textarea className={cn(inputCls, "min-h-20")} value={sending.message} placeholder="Anything External Affairs should know" onChange={(e) => setSending({ ...sending, message: e.target.value })} />
-            </Field>
-            <div className="flex flex-col gap-1 rounded-lg bg-slate-50 px-3 py-2.5 text-xs text-slate-600">
-              <span className="font-semibold text-slate-700">Included</span>
-              {docsFor(sending.task).filter((d) => d.files.length).map((d) => <span key={d.id}>{d.title}: {d.files.map((f) => f.name).join(", ")}</span>)}
-            </div>
-            <div className="flex justify-end gap-2">
-              <Btn onClick={() => setSending(null)}>Cancel</Btn>
-              <Btn variant="primary" disabled={!sending.title.trim() || busy === sending.task.id} onClick={send}>Send to External Affairs</Btn>
-            </div>
-          </div>
-        </div>
-      )}
+      {(() => {
+        const g = mine.find((t) => t.id === guideId);
+        return g && g.directTo ? (
+          <EmailGuide task={g} to={g.directTo} eventName={eventName} start={start} end={end} senderName={senderName} senderRole={senderRole}
+            canMark={writable(g)} busy={busy === g.id} onMark={(done) => run(g.id, () => updateTask(eventId, g.id, { status: done ? "done" : "todo" }))} onClose={() => setGuideId("")} />
+        ) : null;
+      })()}
       {canEdit && !locked && (
         <div className="flex flex-col gap-1.5">
           <input className="w-full rounded-lg border border-dashed border-slate-300 bg-transparent px-3 py-2 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-bssc-purple"

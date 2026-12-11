@@ -83,7 +83,7 @@ export default function EventPage() {
             {([["pm", "Project Manager"], ["secretary", "Secretary"], ["treasurer", "Treasurer"]] as const).map(([k, label]) => (
               <Field key={k} label={label}>
                 <PersonSelect value={form[k]} emptyLabel="Not assigned" onChange={(id) => setForm({ ...form, [k]: id })}
-                  options={directory.map((u) => ({ id: u.userId, name: u.fullname }))} />
+                  options={directory.map((u) => ({ id: u.userId, name: u.fullname, label: u.label }))} />
               </Field>
             ))}
           </div>
@@ -104,8 +104,12 @@ export default function EventPage() {
       </div>
       {view === "timeline" ? <EventTimeline statusFilter={tab} /> : (
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {shown.map((e) => (
-          <Link key={e.id} href={`/dashboard/event/${e.id}`} className="group flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-5 transition hover:border-bssc-purple/40 hover:shadow-sm">
+        {shown.map((e) => {
+          // Only members of the event and people who can manage events may open it; everyone else sees the card only.
+          const open = e.mine || can("event.update");
+          const Wrap: React.ElementType = open ? Link : "div";
+          return (
+          <Wrap key={e.id} {...(open ? { href: `/dashboard/event/${e.id}` } : {})} className={cn("group flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-5", open && "transition hover:border-bssc-purple/40 hover:shadow-sm")}>
             <div className="flex items-center justify-between gap-2">
               <EventBadge status={e.status} />
               {e.mine
@@ -113,7 +117,7 @@ export default function EventPage() {
                 : <span className="flex items-center gap-1 text-xs text-slate-400"><Lock className="size-[13px]" />Summary only</span>}
             </div>
             <div className="flex flex-col gap-1">
-              <h3 className="text-lg leading-[22px] font-bold text-slate-900 group-hover:text-bssc-purple">{e.title}</h3>
+              <h3 className={cn("text-lg leading-[22px] font-bold text-slate-900", open && "group-hover:text-bssc-purple")}>{e.title}</h3>
               <span className="text-xs text-slate-500">{EVENT_KIND[e.kind]}</span>
             </div>
             <div className="flex flex-col gap-1.5 text-[13px] text-slate-600">
@@ -122,10 +126,11 @@ export default function EventPage() {
             </div>
             <div className="mt-auto flex items-center justify-between border-t border-slate-100 pt-3 text-[13px]">
               <span className="flex items-center gap-1.5 text-slate-500"><Users className="size-4" />{e.mine ? `${e.members} members` : "Members hidden"}</span>
-              <span className="font-medium text-bssc-purple">{e.mine ? "Open event →" : "View summary →"}</span>
+              {open ? <span className="font-medium text-bssc-purple">{e.mine ? "Open event →" : "View event →"}</span> : <span className="text-slate-400">Members only</span>}
             </div>
-          </Link>
-        ))}
+          </Wrap>
+          );
+        })}
         {!shown.length && (
           <div className="col-span-full rounded-xl border border-dashed border-slate-300 px-6 py-12 text-center text-sm text-slate-500">
             No events here yet.

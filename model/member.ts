@@ -14,6 +14,9 @@ export type Member = {
   // Additional roles on top of the main one (roleId / role). Stored as a bitmask on the server.
   extraRoleIds: number[]
   extraRoles: string[]
+  // YYYY-MM-DD, "" until Excom fills it in.
+  birthDate: string
+  phone: string
 }
 
 export type OrgSubdivision = { id: number; name: string }

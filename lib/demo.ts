@@ -13,7 +13,6 @@ import todosJson from "@/data/demo/todos.json";
 import paperJson from "@/data/demo/paperworks.json";
 import timelineJson from "@/data/demo/timeline.json";
 import holidaysJson from "@/data/demo/holidays.json";
-import birthdaysJson from "@/data/demo/birthdays.json";
 import schedulesJson from "@/data/demo/schedules.json";
 
 export type DemoRole = { id: string; name: string; builtIn?: boolean; fixed: boolean; members: number; permissions: string[] };
@@ -25,7 +24,7 @@ export type DemoEvent = { id: string; title: string; start: string; end: string;
 export type TicketStatus = "pending" | "revision" | "completed" | "failed";
 export type ThreadMessage = { from: string; label: string; ago: string; avatar: string; text: string; decision?: string; attach?: string };
 export type DemoTicket = { id: string; title: string; type: string; kind: string; eventId: string | null; division: string; owner: string; status: TicketStatus; deadline: string | null; updated: string; inList?: boolean; sendTo?: string | null; createdBy?: string; description: string; files: { name: string; size: string }[]; created: string; thread: ThreadMessage[] };
-export type Scope = { id: string; group: string; name: string; label: string; guidelineTitle: string; guidelines: { title: string; updated: string }[]; templates: { name: string; updated: string }[]; stats?: { members: number; templates: number }; sections: { title: string; lines: string[] }[]; editLines: string[] };
+export type Scope = { id: string; group: string; name: string; label: string; guidelineTitle: string; stats?: { members: number; templates: number } };
 export type Article = (typeof websiteJson.articles)[number];
 export type PublicEvent = (typeof websiteJson.publicEvents)[number];
 export type Feedback = (typeof websiteJson.feedbacks)[number];
@@ -93,8 +92,8 @@ export function canSeeSubdivision(role: DemoRole | undefined, div: string, sub: 
 const API_SUB: Record<string, string> = {
   "internal-affairs/hrd": "internal-affairs/hr",
   "internal-affairs/itdm": "internal-affairs/itdm",
-  "external-affairs/partnership": "external-affairs/pr",
-  "external-affairs/creative": "external-affairs/csm",
+  "external-affairs/partnership": "external-affairs/partnership",
+  "external-affairs/creative": "external-affairs/creative",
   "self-development/social": "self-development/social",
   "self-development/sport": "self-development/sports",
   "self-development/art": "self-development/art",
@@ -197,12 +196,11 @@ export type DemoSchedule = {
   description: string;
 };
 
-export const birthdays = birthdaysJson.birthdays as DemoBirthday[];
 export const schedules = schedulesJson.schedules as DemoSchedule[];
 
 const pad2 = (n: number) => String(n).padStart(2, "0");
 
-export function getUpcomingBirthdays(windowDays = 30, refDate = new Date()): UpcomingBirthday[] {
+export function getUpcomingBirthdays(birthdays: DemoBirthday[], windowDays = 30, refDate = new Date()): UpcomingBirthday[] {
   const todayUTC = Date.UTC(refDate.getFullYear(), refDate.getMonth(), refDate.getDate());
   const y = refDate.getFullYear();
 
@@ -228,7 +226,7 @@ export function getUpcomingBirthdays(windowDays = 30, refDate = new Date()): Upc
     .sort((a, b) => a.daysUntil - b.daysUntil);
 }
 
-export function getBirthdaysInMonth(year: number, monthIndex: number): { date: string; birthday: DemoBirthday }[] {
+export function getBirthdaysInMonth(birthdays: DemoBirthday[], year: number, monthIndex: number): { date: string; birthday: DemoBirthday }[] {
   const m = monthIndex + 1;
   return birthdays
     .filter((b) => Number(b.date.split("-")[1]) === m)

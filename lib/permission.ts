@@ -17,8 +17,8 @@ export enum Division {
 }
 
 export enum Subdivision {
-  Pr = "PR",
-  Csm = "CSM",
+  Partnership = "Partnership",
+  Creative = "Creative",
   Hr = "HR",
   Itdm = "ITDM",
   Sports = "Sports",

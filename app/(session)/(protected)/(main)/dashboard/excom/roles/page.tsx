@@ -11,7 +11,7 @@ import { createRole, deleteRole, getPermissions, getRoles, reorderRoles, updateR
 import { listDivisions } from "@/service/member.service";
 import { Btn, Card, Field, Page, PageHeader, inputCls } from "@/components/protected/demo/ui";
 
-const DOMAIN_TITLE: Record<string, string> = { user: "Members", role: "Roles", event: "Events and tickets", audit: "Audit", division: "Division access", subdivision: "Sub-division access" };
+const DOMAIN_TITLE: Record<string, string> = { user: "Members", role: "Roles", event: "Events and tickets", audit: "Audit", access: "Feature access", division: "Division access", subdivision: "Sub-division access" };
 const SCOPE_LABEL: Record<RoleScope, string> = { organization: "Whole organization", division: "One division", subdivision: "One sub-division" };
 const people = (n: number) => `${n} ${n === 1 ? "member" : "members"}`;
 const sameKeys = (a: string[], b: string[]) => a.length === b.length && a.every((k) => b.includes(k));

@@ -5,9 +5,11 @@ import { useDemo } from "@/context/demo.context";
 import { DemoEvent, EVENT_KIND, PIC_LABEL, TEAM_NAME, TEAM_PIC, fmtDate, paperworks, shiftWorkdays, timeline } from "@/lib/demo";
 import { Badge, Card } from "./ui";
 import { FileOpen } from "./file-preview";
+import { LiveTimeline } from "@/components/protected/event/live-timeline";
+import type { EventTask } from "@/model/eventtask";
 import { cn } from "@/lib/utils";
 
-type Props = { ev: DemoEvent; canEdit: boolean; canReview: boolean };
+type Props = { ev: DemoEvent; canEdit: boolean; canReview: boolean; tasks?: EventTask[]; isExcom?: boolean; onOpenTasks?: () => void };
 const previewName = (n: string) => (/\.\w+$/.test(n) ? n : `${n}.pdf`);
 const th = "px-5 py-2.5 text-left text-[11px] font-semibold uppercase text-slate-500";
 
@@ -81,7 +83,7 @@ function RouteTable({ title, rows }: { title: string; rows: [string, string, str
 
 const FLOW = [
   ["Prepare", "Upload each document in the Tasks tab. Only the people listed can upload it."],
-  ["Send to EXCOM", "When the mandatory documents are in, the PM, Secretary or Treasurer presses Send to EXCOM. It becomes a ticket with the documents attached."],
+  ["Send to EXCOM", "When the mandatory documents are in, the PM, Secretary or Treasurer presses Send to EXCOM. A draft ticket opens with the documents attached and a ready-made request letter; review it, then submit it from the ticket."],
   ["EXCOM review", "EXCOM approves the ticket or asks for a revision. Follow up from the ticket."],
   ["EXCOM forwards", "After approval EXCOM sends it on to SOA and SSO BSQ before the deadline. Only EXCOM sees this step in Tasks."],
 ] as const;
@@ -189,7 +191,7 @@ export function Paperworks({ ev, onOpenTasks }: { ev: DemoEvent; onOpenTasks?: (
 }
 
 // ---------- Timeline ----------
-export function Timeline({ ev, canEdit, canReview }: Props) {
+export function Timeline({ ev, canEdit, canReview, tasks, isExcom = false, onOpenTasks }: Props) {
   const { flags, setFlag } = useDemo();
   const today = new Date().toISOString().slice(0, 10);
   const hmark = (t: number) => (t < 0 ? `H - ${Math.abs(t)}` : `H + ${t}`);
@@ -243,6 +245,8 @@ export function Timeline({ ev, canEdit, canReview }: Props) {
         </div>
         <p>Sundays and national holidays are skipped when counting H- and H+. Approvals from SSO, SOA and TFI are handled by email outside this system, so they are only shown as deadlines.</p>
       </Card>
+
+      {tasks && <LiveTimeline tasks={tasks} start={ev.dates?.[0] ?? ev.start} end={ev.dates?.[ev.dates.length - 1] ?? ev.end} isExcom={isExcom} onOpenTasks={onOpenTasks} />}
 
       {internal ? (
         table({ title: "ToR and its attachments", sub: "Internal training does not need a proposal. The ToR is mandatory and needs to be approved by SSO BSQ.", rows: timeline.proposal["internal-training"], scope: "proposal", base: ev.start })

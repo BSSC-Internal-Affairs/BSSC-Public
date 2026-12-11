@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { FileText, Paperclip, X } from "lucide-react";
+import { RichEditor } from "@/components/protected/ticket/rich-editor";
 import { useDemo } from "@/context/demo.context";
 import { Btn, Card, Field, LinkBtn, Page, PageHeader, inputCls } from "@/components/protected/demo/ui";
 import { fileProblem, sizeLabel } from "@/components/protected/ticket/request-ui";
@@ -45,7 +46,8 @@ function Form() {
 
   const types = TYPES[kind];
   const typeValue = (types as readonly string[]).includes(type) ? type : types[0];
-  const recipientValue: RequestRecipient = myDivision ? recipient : "excom";
+  // Team Design Revision is open to every member, on general and event tickets alike.
+  const recipientValue: RequestRecipient = recipient === "design-revision" ? recipient : myDivision ? recipient : "excom";
 
   function addFiles(list: FileList | null) {
     const picked = Array.from(list ?? []);
@@ -109,11 +111,12 @@ function Form() {
             </Field>
           )}
           <Field label="Send to">
-            <select className={inputCls} value={recipientValue} disabled={!!draftId || !myDivision} onChange={(e) => setRecipient(e.target.value as RequestRecipient)}>
+            <select className={inputCls} value={recipientValue} disabled={!!draftId} onChange={(e) => setRecipient(e.target.value as RequestRecipient)}>
               {myDivision && <option value="manager">{myDivision} Manager or Vice Manager</option>}
               <option value="excom">Excom</option>
+              <option value="design-revision">Team Design Revision (design approval)</option>
             </select>
-            {!myDivision && <p className="mt-1 text-xs text-slate-500">You are not placed in a division, so tickets go to Excom.</p>}
+            {!myDivision && <p className="mt-1 text-xs text-slate-500">You are not placed in a division, so there is no Manager option.</p>}
           </Field>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Type">
@@ -125,10 +128,10 @@ function Form() {
           </div>
           <Field label="Title"><input className={inputCls} maxLength={200} value={title} onChange={(e) => { setTitle(e.target.value); setErr(""); }} placeholder="e.g. Proposal sponsor" /></Field>
           <Field label="Description">
-            <textarea className={cn(inputCls, "min-h-[120px] resize-y")} maxLength={5000} value={desc} onChange={(e) => setDesc(e.target.value)} placeholder="Explain what you need reviewed or decided" />
+            <RichEditor label="Description" minHeight={140} maxLength={5000} value={desc} onChange={setDesc} placeholder="Explain what you need reviewed or decided" />
           </Field>
           <div>
-            <span className="mb-1 block text-xs text-slate-500">Attachments (max {MAX_FILES} files, 10 MB each: PDF, Office, images, zip, txt, csv)</span>
+            <span className="mb-1 block text-xs text-slate-500">Attachments (max {MAX_FILES} files, 50 MB each: PDF, Office, images, zip, txt, csv)</span>
             <div className="flex flex-wrap gap-2">
               {files.map((f, i) => (
                 <span key={`${f.name}-${i}`} className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-[13px] text-slate-900">
@@ -153,7 +156,7 @@ function Form() {
         <Card className="w-full shrink-0 lg:w-[300px] p-5">
           <h2 className="mb-3 text-base font-semibold text-slate-900">What happens next</h2>
           <ol className="flex list-decimal flex-col gap-2 pl-5 text-sm text-slate-600">
-            <li>The ticket starts as <b className="font-semibold text-slate-900">Pending</b>. Only Excom, or the Manager and Vice Manager of your division, can see and review it.</li>
+            <li>The ticket starts as <b className="font-semibold text-slate-900">Pending</b>. {recipientValue === "design-revision" ? "Only you, Team Design Revision, and Excom can see it." : "Only Excom, or the Manager and Vice Manager of your division, can see and review it."}</li>
             <li>They accept it, reject it, or ask for a revision with a comment.</li>
             <li>After a revision, reply in the conversation (attach files if needed) and send it again.</li>
           </ol>

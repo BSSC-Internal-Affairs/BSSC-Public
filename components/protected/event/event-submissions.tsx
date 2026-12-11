@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { CalendarClock, Send, X } from "lucide-react";
-import { Badge, Btn, Card, Field, Pills, inputCls } from "@/components/protected/demo/ui";
+import { Badge, Btn, Card, Pills, inputCls } from "@/components/protected/demo/ui";
 import { TaskAttachments } from "@/components/protected/event/task-attachments";
 import { RequestBadge } from "@/components/protected/ticket/request-ui";
 import { requestError } from "@/service/request.service";
@@ -13,7 +14,7 @@ import { TEAM_NAME } from "@/lib/demo";
 import { cn } from "@/lib/utils";
 
 const TARGET: Record<string, string> = {
-  excom: "EXCOM", "sso-bsq": "SSO BSQ", tfi: "TFI", "design-team": "Design Revision Team", soa: "SOA",
+  excom: "EXCOM", "sso-bsq": "SSO BSQ", tfi: "TFI", "design-team": "Design Revision Team", "design-revision": "Team Design Revision", soa: "SOA",
 };
 const PHASE: Record<TaskPhase, string> = { before: "Before event", after: "After event" };
 const DIVISION = Object.fromEntries(Object.values(TEAM_NAME).map((n) => [n.toLowerCase(), n]));
@@ -37,7 +38,7 @@ export function EventSubmissions({ eventId, eventName, tasks, start, end, canEdi
   const [error, setError] = useState("");
   const [busy, setBusy] = useState("");
   const [form, setForm] = useState({ open: false, title: "", deadline: "", target: "" });
-  const [sending, setSending] = useState<{ task: EventTask; title: string; message: string } | null>(null);
+  const router = useRouter();
   const [draftTicket, setDraftTicket] = useState("");
 
   const all = tasks.filter((t) => t.committeeId === null);
@@ -51,7 +52,8 @@ export function EventSubmissions({ eventId, eventName, tasks, start, end, canEdi
   const docsOf = (g: string) => all.filter((t) => t.step === "doc" && groupName(t) === g);
   const missingDocs = (g: string) => docsOf(g).filter((t) => !t.optional && t.files.length === 0).map((t) => t.title);
   const sendOf = (g: string) => all.find((t) => t.step === "send" && groupName(t) === g);
-  const visibleOpen = (t: EventTask) => t.status !== "done" && !t.optional && !!t.deadline && (t.step !== "forward" || isExcom);
+  // EXCOM's own steps (sending to SSO BSQ / TFI) are not shown here: they live in the EXCOM tab, which only EXCOM can open.
+  const visibleOpen = (t: EventTask) => t.status !== "done" && !t.optional && !!t.deadline && t.step !== "forward";
   const next = all.filter(visibleOpen).sort(byDate)[0];
 
   const run = (key: string, fn: () => Promise<unknown>) => {
@@ -64,18 +66,21 @@ export function EventSubmissions({ eventId, eventName, tasks, start, end, canEdi
   };
   const setStatus = (t: EventTask, status: EventTask["status"]) => run(t.id, () => updateTask(eventId, t.id, { status }));
 
-  const send = () => {
-    if (!sending) return;
-    const { task, title, message } = sending;
+  // No dialog: the draft ticket is created with a ready-made request letter and opened right away, so the sender can review and submit it.
+  const send = (task: EventTask) => {
     setError(""); setDraftTicket(""); setBusy(task.id);
     void (async () => {
-      try { await sendToExcom(eventId, task.id, { title, message }); setSending(null); }
-      catch (e) {
+      try {
+        const r = await sendToExcom(eventId, task.id, { title: "", message: "" });
+        router.push(`/dashboard/ticket/${r.ticketId}`);
+        return;
+      } catch (e) {
         const data = (e as { response?: { data?: { ticketId?: string } } }).response?.data;
-        if (data?.ticketId) { setDraftTicket(data.ticketId); setSending(null); }
-        setError(requestError(e, "Could not send to EXCOM."));
+        if (data?.ticketId) setDraftTicket(data.ticketId);
+        setError(requestError(e, "Could not create the request to EXCOM."));
       }
-      finally { setBusy(""); await reload().catch(() => {}); }
+      setBusy("");
+      await reload().catch(() => {});
     })();
   };
 
@@ -133,8 +138,10 @@ export function EventSubmissions({ eventId, eventName, tasks, start, end, canEdi
 
       {groups.map((g) => {
         const docs = g.items.filter((t) => t.step === "doc").sort((a, b) => Number(a.optional) - Number(b.optional));
-        const steps = g.items.filter((t) => t.step !== "doc").sort((a, b) => byDate(a, b) || (a.step === "send" ? -1 : 1));
-        const docsDone = docs.filter((t) => !t.optional && t.files.length > 0).length;
+        const steps = g.items.filter((t) => t.step !== "doc" && t.step !== "forward").sort((a, b) => byDate(a, b) || (a.step === "send" ? -1 : 1));
+        // Once the PM has sent the documents to EXCOM they count as done, even if a file is later removed.
+        const sentToExcom = ["submitted", "approved"].includes(sendOf(g.name)?.requestStatus ?? "");
+        const docsDone = docs.filter((t) => !t.optional && (t.files.length > 0 || sentToExcom)).length;
         const docsNeeded = docs.filter((t) => !t.optional).length;
         return (
           <Card key={g.name} className="overflow-hidden">
@@ -150,7 +157,7 @@ export function EventSubmissions({ eventId, eventName, tasks, start, end, canEdi
               <div className="flex flex-col px-5 py-2">
                 <div className="pt-1.5 pb-1 text-[11px] font-semibold tracking-wide text-slate-400 uppercase">Documents</div>
                 {docs.map((t) => {
-                  const ready = t.files.length > 0;
+                  const ready = t.files.length > 0 || (sentToExcom && !t.optional);
                   return (
                     <div key={t.id} className="flex items-start gap-3 border-b border-slate-100 py-2.5 last:border-0">
                       <span className={cn("mt-0.5 flex size-[18px] shrink-0 items-center justify-center rounded-full border-2 text-[10px] text-white", ready ? "border-[#6E8F19] bg-[#6E8F19]" : "border-slate-300")}>{ready && "✓"}</span>
@@ -210,7 +217,7 @@ export function EventSubmissions({ eventId, eventName, tasks, start, end, canEdi
                         {t.step === "send" && t.canUpdate && (!t.requestStatus || t.requestStatus === "rejected") && (
                           <>
                             <Btn variant="primary" disabled={busy === t.id || missingDocs(g.name).length > 0}
-                              onClick={() => setSending({ task: t, title: `${g.name} – ${eventName}`, message: "" })}>
+                              onClick={() => send(t)}>
                               {t.requestStatus === "rejected" ? "Send again" : "Send to EXCOM"}
                             </Btn>
                             {missingDocs(g.name).length > 0 && <span className="max-w-56 text-right text-[11px] text-slate-400">Missing: {missingDocs(g.name).join(", ")}</span>}
@@ -240,32 +247,6 @@ export function EventSubmissions({ eventId, eventName, tasks, start, end, canEdi
         );
       })}
       {!groups.length && <Card className="p-5 text-sm text-slate-400">Nothing for this phase.</Card>}
-
-      {sending && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-3 sm:p-6" onClick={() => setSending(null)} role="dialog" aria-modal="true" aria-label="Send to EXCOM">
-          <div className="flex w-full max-w-lg flex-col gap-4 rounded-2xl bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
-            <div>
-              <h3 className="text-lg font-bold text-slate-900">Send {groupName(sending.task)} to EXCOM</h3>
-              <p className="mt-1 text-sm text-slate-500">This creates an event ticket for EXCOM with the documents below attached. You follow up on it from the ticket.</p>
-            </div>
-            <Field label="Ticket title"><input className={inputCls} value={sending.title} onChange={(e) => setSending({ ...sending, title: e.target.value })} /></Field>
-            <Field label="Message to EXCOM (optional)">
-              <textarea className={cn(inputCls, "min-h-20")} value={sending.message} placeholder="Anything EXCOM should know" onChange={(e) => setSending({ ...sending, message: e.target.value })} />
-            </Field>
-            <div className="flex flex-col gap-1 rounded-lg bg-slate-50 px-3 py-2.5 text-xs text-slate-600">
-              <span className="font-semibold text-slate-700">Included</span>
-              {docsOf(groupName(sending.task)).filter((d) => d.files.length).map((d) => (
-                <span key={d.id}>{d.title}: {d.files.map((f) => f.name).join(", ")}</span>
-              ))}
-            </div>
-            {sending.task.approveBy && <p className="text-xs text-slate-500">The ticket deadline is set to {fmt(sending.task.approveBy)}, when EXCOM should approve it.</p>}
-            <div className="flex justify-end gap-2">
-              <Btn onClick={() => setSending(null)}>Cancel</Btn>
-              <Btn variant="primary" disabled={!sending.title.trim() || busy === sending.task.id} onClick={send}>Send to EXCOM</Btn>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

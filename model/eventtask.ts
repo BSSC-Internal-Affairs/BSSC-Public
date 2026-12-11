@@ -33,6 +33,7 @@ export type EventTask = {
   slots: { label: string; hint: string; placeholder: string; required: boolean }[]; // labelled link fields (forms, QR codes)
   accept: string; // accepted formats, e.g. "Google Docs link, or final .pdf" ("" = any)
   linked: boolean; // shares its files and status with the event paperwork document
+  directTo: string; // set for documents the event team emails itself (e.g. "SSO BSQ" for the layout), not through EXCOM
   linkOnly: boolean; // only links are accepted (forms, QR codes), no file upload
   custom: boolean;
   status: TaskStatus;
