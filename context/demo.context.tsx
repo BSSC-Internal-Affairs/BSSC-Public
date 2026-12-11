@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { getAccessToken } from "@/lib/token-store";
 import { pingApi, API_RETRY_MS } from "@/lib/api-health";
+import { apiErrorStatus } from "@/lib/api-error";
 import { SessionUser } from "@/model/user";
 import { getMyProfile } from "@/service/auth.service";
 import { listAllEvents } from "@/service/event.service";
@@ -157,7 +158,17 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
       try {
         const p = await (getAccessToken() ? getMyProfile() : restoreSession());
         if (!cancelled) { setApiUser(userFromProfile(p)); setProfile(p); }
-      } catch {}
+      } catch (err) {
+        // Only a 401 means "not signed in". A network error, 5xx or 429 while restoring must not send people to /login
+        // (that was the "refresh sometimes logs me out"): show the connecting screen and try again.
+        const status = apiErrorStatus(err);
+        if (status !== 401 && status !== 403) {
+          if (cancelled) return;
+          setApiDown(true);
+          timer = setTimeout(() => setAttempt((a) => a + 1), API_RETRY_MS);
+          return;
+        }
+      }
       if (!cancelled) setReady(true);
     })();
     return () => { cancelled = true; if (timer) clearTimeout(timer); };

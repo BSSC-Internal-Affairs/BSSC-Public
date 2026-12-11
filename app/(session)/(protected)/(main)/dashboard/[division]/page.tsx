@@ -17,17 +17,21 @@ import { TopActions } from "@/components/protected/demo/top-actions";
 import { DesignTeamCard } from "@/components/protected/ticket/design-team-card";
 import { cn } from "@/lib/utils";
 
+const BDAY_PAGE = 10;
+
 export default function DivisionPage() {
   const { division } = useParams<{ division: string }>();
   const { canDivision, canSubdivision, scopes, has } = useDemo();
   const library = useLibrary();
   const units = useUnits();
   const [alertDismissed, setAlertDismissed] = useState(false);
+  const [bPage, setBPage] = useState(1);
 
   const isExternalDiv = division === "external-affairs";
   const seeBirthdays = isExternalDiv && has("birthday.view");
   const birthdayList = useBirthdays(seeBirthdays);
-  const upcomingBirthdays = useMemo(() => (seeBirthdays ? getUpcomingBirthdays(birthdayList, 30) : []), [seeBirthdays, birthdayList]);
+  const upcomingBirthdays = useMemo(() => (seeBirthdays ? getUpcomingBirthdays(birthdayList, 366) : []), [seeBirthdays, birthdayList]);
+  const bPages = Math.max(1, Math.ceil(upcomingBirthdays.length / BDAY_PAGE));
   const soonBirthdays = useMemo(() => upcomingBirthdays.filter((b) => b.daysUntil <= 7), [upcomingBirthdays]);
   const externalSchedules = useMemo(
     () => (isExternalDiv ? schedules.filter((s) => s.division === "external-affairs") : []),
@@ -131,9 +135,9 @@ export default function DivisionPage() {
                     </span>
                   )}
                 </div>
-                <span className="text-xs text-slate-400">30 hari ke depan</span>
+                <span className="text-xs text-slate-400">Semua yang akan datang</span>
               </div>
-              {upcomingBirthdays.map((b) => {
+              {upcomingBirthdays.slice((Math.min(bPage, bPages) - 1) * BDAY_PAGE, Math.min(bPage, bPages) * BDAY_PAGE).map((b) => {
                 const isToday = b.daysUntil === 0;
                 const isSoon = b.daysUntil <= 7;
                 return (
@@ -167,7 +171,14 @@ export default function DivisionPage() {
               })}
               {!upcomingBirthdays.length && (
                 <div className="border-t border-slate-200 px-5 py-6 text-center text-sm text-slate-400">
-                  Tidak ada ulang tahun dalam 30 hari ke depan.
+                  Belum ada tanggal lahir anggota yang terisi.
+                </div>
+              )}
+              {bPages > 1 && (
+                <div className="flex items-center justify-end gap-3 border-t border-slate-200 px-5 py-3 text-[13px] text-slate-600">
+                  <button type="button" disabled={bPage <= 1} onClick={() => setBPage(Math.min(bPage, bPages) - 1)} className="font-medium text-bssc-purple disabled:text-slate-300">Previous</button>
+                  <span>Page {Math.min(bPage, bPages)} of {bPages}</span>
+                  <button type="button" disabled={bPage >= bPages} onClick={() => setBPage(bPage + 1)} className="font-medium text-bssc-purple disabled:text-slate-300">Next</button>
                 </div>
               )}
             </Card>
