@@ -5,8 +5,10 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Bell, Cake, LogOut, Settings, UserRound } from "lucide-react";
 import { useDemo } from "@/context/demo.context";
-import { useBirthdays } from "@/components/protected/library/use-birthdays";
+import { useBirthdayState } from "@/components/protected/library/use-birthdays";
 import { fmtDate, getUpcomingBirthdays } from "@/lib/demo";
+import { listRequests } from "@/service/request.service";
+import { canReadFeedback, listFeedback } from "@/service/feedback.api";
 import { TicketBadge } from "./ui";
 
 // Top-right bell and profile buttons. Both open a small popover; click outside to close.
@@ -22,28 +24,72 @@ function usePopover() {
   return { open, setOpen, ref };
 }
 
+type BellStatus = "pending" | "revision" | "completed" | "failed";
 type BellItem =
-  | { kind: "ticket"; id: string; href: string; title: string; note: string; status: "pending" | "revision" | "completed" | "failed" }
+  | { kind: "ticket"; id: string; href: string; title: string; note: string; status: BellStatus }
+  | { kind: "feedback"; id: string; href: string; title: string; note: string; badge: string }
   | { kind: "birthday"; id: string; href: string; title: string; note: string; badge: string };
 
-export function useNotifications() {
-  const { user, tickets, can, has } = useDemo();
-  const [seen, setSeen] = useState<Set<string>>(new Set());
-  const canSeeExternal = has("birthday.view");
-  const birthdayList = useBirthdays(canSeeExternal);
-  const soonBirthdays = canSeeExternal ? getUpcomingBirthdays(birthdayList, 7) : [];
+const REFRESH_MS = 60_000;
+const STATUS: Record<string, BellStatus> = { submitted: "pending", revision: "revision", approved: "completed", rejected: "failed" };
 
-  // Tickets that need this person's review, then updates on tickets they created.
-  const toReview = tickets.filter(
-    (t) =>
-      t.status === "pending" &&
-      ((!!t.sendTo && t.sendTo === user?.division && (user?.role === "manager" || user?.role === "vice-manager")) ||
-        (can("ticket.review") && !t.sendTo)),
-  );
-  const mine = tickets.filter((t) => t.createdBy === user?.id && t.status !== "pending");
+// The bell reads real data: tickets waiting for this person's review (Excom, Manager, Team Design Revision),
+// updates on their own tickets, unread feedback for those who may read it, and birthdays within a week.
+// Deleted tickets and events never come back from the API, so they disappear from here too.
+export function useNotifications() {
+  const { user } = useDemo();
+  const [seen, setSeen] = useState<Set<string>>(new Set());
+  const { list: birthdayList, allowed: canSeeExternal } = useBirthdayState(true);
+  const soonBirthdays = canSeeExternal ? getUpcomingBirthdays(birthdayList, 7) : [];
+  const [tickets, setTickets] = useState<BellItem[]>([]);
+  const [feedback, setFeedback] = useState<BellItem[]>([]);
+  const userId = user?.id;
+
+  useEffect(() => {
+    if (!userId) return;
+    let live = true;
+    const load = async () => {
+      const [review, mine, access] = await Promise.allSettled([
+        listRequests({ box: "review", status: "submitted", limit: 20 }),
+        listRequests({ box: "mine", limit: 20 }),
+        canReadFeedback(),
+      ]);
+      if (!live) return;
+      const list: BellItem[] = [];
+      if (review.status === "fulfilled") {
+        for (const t of review.value.items) {
+          list.push({
+            kind: "ticket", id: `review-${t.id}`, href: `/dashboard/ticket/${t.id}`, title: t.title, status: "pending",
+            note: t.recipient === "design-revision" ? "New design revision request" : "Waiting for your review",
+          });
+        }
+      }
+      if (mine.status === "fulfilled") {
+        for (const t of mine.value.items) {
+          if (t.status === "draft" || t.status === "submitted") continue;
+          list.push({ kind: "ticket", id: `mine-${t.id}-${t.status}`, href: `/dashboard/ticket/${t.id}`, title: t.title, status: STATUS[t.status] ?? "pending", note: "Update on your ticket" });
+        }
+      }
+      setTickets(list);
+      if (access.status === "fulfilled" && access.value) {
+        try {
+          const page = await listFeedback({ unread: true, limit: 5 });
+          if (!live) return;
+          setFeedback(page.items.map((f) => ({
+            kind: "feedback" as const, id: `feedback-${f.id}`, href: "/dashboard/feedback", title: `New feedback from ${f.name}`,
+            note: f.message.length > 70 ? `${f.message.slice(0, 70)}...` : f.message, badge: "New",
+          })));
+        } catch { if (live) setFeedback([]); }
+      } else setFeedback([]);
+    };
+    void load();
+    const timer = setInterval(() => { if (!document.hidden) void load(); }, REFRESH_MS);
+    const onVisible = () => { if (!document.hidden) void load(); };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => { live = false; clearInterval(timer); document.removeEventListener("visibilitychange", onVisible); };
+  }, [userId]);
 
   const items: BellItem[] = !user ? [] : [
-
     ...soonBirthdays.map((b) => ({
       kind: "birthday" as const,
       id: `bday-${b.id}`,
@@ -52,23 +98,9 @@ export function useNotifications() {
       note: `${fmtDate(b.nextDate, false)} · ${b.subdivision || b.division}`,
       badge: b.daysUntil === 0 ? "Hari ini!" : b.daysUntil === 1 ? "Besok" : `${b.daysUntil} hari lagi`,
     })),
-    ...toReview.map((t) => ({
-      kind: "ticket" as const,
-      id: t.id,
-      href: `/dashboard/ticket/${t.id}`,
-      title: t.title,
-      note: "Waiting for your review",
-      status: t.status,
-    })),
-    ...mine.map((t) => ({
-      kind: "ticket" as const,
-      id: t.id,
-      href: `/dashboard/ticket/${t.id}`,
-      title: t.title,
-      note: "Update on your ticket",
-      status: t.status,
-    })),
-  ].slice(0, 8);
+    ...feedback,
+    ...tickets,
+  ].slice(0, 10);
 
   const unread = items.filter((i) => !seen.has(i.id)).length;
   return { items, seen, setSeen, unread };
@@ -97,7 +129,9 @@ export function NotificationList({ items, seen, setSeen, unread, onNavigate, cla
                 </span>
                 <span className="text-xs text-slate-500">{i.note}</span>
               </span>
-              {i.kind === "birthday" ? (
+              {i.kind === "feedback" ? (
+                <span className="shrink-0 rounded-full bg-[#EDE7F6] px-2 py-0.5 text-[11px] font-medium text-[#593883]">{i.badge}</span>
+              ) : i.kind === "birthday" ? (
                 <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium ${i.badge === "Hari ini!" ? "bg-[#EEF5D3] text-[#587012]" : "bg-[#FDF1D8] text-[#9A6410]"}`}>{i.badge}</span>
               ) : (
                 <TicketBadge status={i.status} />

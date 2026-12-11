@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, BellRing, Cake, X } from "lucide-react";
 import { GuidelineText, TemplateList } from "@/components/protected/library/library-ui";
 import { MembersCard, RecentFeedbackCard } from "@/components/protected/library/unit-ui";
-import { useBirthdays } from "@/components/protected/library/use-birthdays";
+import { useBirthdayState } from "@/components/protected/library/use-birthdays";
 import { getDesignTeam } from "@/service/request.service";
 import { useUnits } from "@/components/protected/library/use-units";
 import { useLibrary } from "@/components/protected/library/use-library";
@@ -29,8 +29,7 @@ export default function DivisionPage() {
   const [bPage, setBPage] = useState(1);
 
   const isExternalDiv = division === "external-affairs";
-  const seeBirthdays = isExternalDiv && has("birthday.view");
-  const birthdayList = useBirthdays(seeBirthdays);
+  const { list: birthdayList, allowed: seeBirthdays, error: birthdayError } = useBirthdayState(isExternalDiv);
   const upcomingBirthdays = useMemo(() => (seeBirthdays ? getUpcomingBirthdays(birthdayList, 366) : []), [seeBirthdays, birthdayList]);
   const bPages = Math.max(1, Math.ceil(upcomingBirthdays.length / BDAY_PAGE));
   const soonBirthdays = useMemo(() => upcomingBirthdays.filter((b) => b.daysUntil <= 7), [upcomingBirthdays]);
@@ -85,7 +84,7 @@ export default function DivisionPage() {
         </div>
       </div>
 
-      {isExternal && has("birthday.view") && soonBirthdays.length > 0 && !alertDismissed && (
+      {isExternal && seeBirthdays && soonBirthdays.length > 0 && !alertDismissed && (
         <div
           role="status"
           className="flex items-start gap-3.5 rounded-xl border border-[#CDBBE3] bg-[#F3EEF9] px-5 py-4"
@@ -128,7 +127,7 @@ export default function DivisionPage() {
 
       <div className="flex flex-col gap-6 xl:flex-row xl:items-start">
         <div className="flex min-w-0 flex-1 flex-col gap-6">
-          {isExternal && has("birthday.view") && (
+          {isExternal && seeBirthdays && (
             <Card className="overflow-hidden">
               <div className="flex items-center justify-between px-5 pt-[18px] pb-3.5">
                 <div className="flex items-center gap-2">
@@ -174,7 +173,8 @@ export default function DivisionPage() {
                   </div>
                 );
               })}
-              {!upcomingBirthdays.length && (
+              {birthdayError && <div className="border-t border-slate-200 px-5 py-4 text-center text-sm text-red-600" role="alert">{birthdayError}</div>}
+              {!upcomingBirthdays.length && !birthdayError && (
                 <div className="border-t border-slate-200 px-5 py-6 text-center text-sm text-slate-400">
                   Belum ada tanggal lahir anggota yang terisi.
                 </div>

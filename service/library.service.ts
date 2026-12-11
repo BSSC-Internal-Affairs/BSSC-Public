@@ -69,7 +69,9 @@ export async function getUnits(): Promise<Unit[]> {
 
 export type BirthdayRow = { id: string; name: string; division: string; subdivision: string; role: string; month: number; day: number };
 
-// Birthdays of External Affairs members (month and day only).
-export async function getBirthdays(): Promise<BirthdayRow[]> {
-  return (await api.get("/api/library/birthdays")).data.birthdays;
+// Birthdays of External Affairs members (month and day only). `allowed` is false for people who may not see them
+// (only Excom and holders of an External role can).
+export async function getBirthdays(): Promise<{ allowed: boolean; birthdays: BirthdayRow[] }> {
+  const data = (await api.get("/api/library/birthdays")).data;
+  return { allowed: !!data.allowed, birthdays: data.birthdays ?? [] };
 }
