@@ -1,8 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { shiftWorkdays } from "@/lib/demo";
 import { Badge, Card } from "@/components/protected/demo/ui";
 import { EventTask } from "@/model/eventtask";
 import { cn } from "@/lib/utils";
@@ -37,25 +35,17 @@ export function LiveTimeline({ tasks, start, end, isExcom, onOpenTasks }: {
     .filter((t) => !t.optional && !!t.deadline && !(t.linked && t.committeeId) && (t.step !== "forward" || isExcom));
 
   type Row = { key: string; task: EventTask; date: string; title: string; approval: boolean; h: string };
-  // "All days" counts calendar days; "Workdays" skips Sundays and national holidays (like the proposal table below).
-  // Deadlines that go to SSO never fall on a Sunday in either view; EXCOM deadlines may.
-  const [mode, setMode] = useState<"all" | "work">("all");
-  const place = (t: EventTask, date: string, offset: number | null | undefined): { date: string; h: string } => {
-    const anchor = t.phase === "after" || t.anchor === "end" ? end : start;
-    if (mode === "work" && offset != null && anchor) {
-      return { date: shiftWorkdays(anchor, offset), h: offset === 0 ? "H" : offset < 0 ? `H${offset}` : `H+${offset}` };
-    }
-    return { date, h: hMark(date, t.phase, start, end) };
-  };
+  // Dates come from the server: deadlines that go to SSO are Monday-Saturday (never Sunday), EXCOM deadlines can be any day.
+  const place = (t: EventTask, date: string): { date: string; h: string } => ({ date, h: hMark(date, t.phase, start, end) });
   const rows: Row[] = [];
   for (const t of base) {
     const label = t.step === "forward" ? t.title : t.step === "send" ? `${t.group ? `${t.group}: ` : ""}Sent to EXCOM` : t.title;
-    const due = place(t, t.deadline, t.offset);
+    const due = place(t, t.deadline);
     rows.push({ key: t.id, task: t, date: due.date, h: due.h, title: label, approval: false });
     // Send / forward / approval steps also have the day the approval is expected ("Approved by EXCOM", "Approved by SSO BSQ", ...).
     if (t.approveBy && (t.step === "send" || t.step === "forward" || t.step === "manual")) {
       const by = t.step === "send" ? "EXCOM" : TARGET[t.target] ?? t.target;
-      const ok = place(t, t.approveBy, t.approveOffset);
+      const ok = place(t, t.approveBy);
       rows.push({ key: `${t.id}:approved`, task: t, date: ok.date, h: ok.h, title: `${t.group ? `${t.group}: ` : ""}Approved by ${by}`, approval: true });
     }
   }
@@ -85,20 +75,12 @@ export function LiveTimeline({ tasks, start, end, isExcom, onOpenTasks }: {
 
   return (
     <Card className="overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-2 px-5 pt-4 pb-3">
-        <div>
+      <div className="flex items-start justify-between gap-4 px-5 pt-4 pb-3">
+        <div className="min-w-0">
           <div className="text-sm font-semibold text-slate-900">Live schedule</div>
-          <p className="mt-0.5 text-[13px] text-slate-500">Every dated to-do of this event, counted from the event day (H = {fmt(start)}). {mode === "work" ? "Workdays skip Sundays and national holidays." : "All days counts every calendar day; deadlines to SSO are moved off Sundays, EXCOM deadlines can be any day."} This list updates as tasks change.</p>
+          <p className="mt-0.5 text-[13px] text-slate-500">Every dated to-do of this event, counted from the event day (H = {fmt(start)}). Deadlines to SSO fall on Monday to Saturday only (never Sunday); EXCOM deadlines can be any day. This list updates as tasks change.</p>
         </div>
-        <div className="flex items-center gap-2">
-          <div role="tablist" aria-label="Count days" className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5">
-            {([["all", "All days"], ["work", "Workdays"]] as const).map(([k, label]) => (
-              <button key={k} type="button" role="tab" aria-selected={mode === k} onClick={() => setMode(k)}
-                className={cn("rounded-md px-3 py-1 text-[13px] font-medium", mode === k ? "bg-white text-bssc-purple shadow-sm" : "text-slate-500 hover:text-slate-800")}>{label}</button>
-            ))}
-          </div>
-        </div>
-        {onOpenTasks && <button type="button" onClick={onOpenTasks} className="text-[13px] font-medium text-bssc-purple hover:underline">Open tasks</button>}
+        {onOpenTasks && <button type="button" onClick={onOpenTasks} className="shrink-0 text-[13px] font-medium text-bssc-purple hover:underline">Open tasks</button>}
       </div>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[560px] text-sm">
