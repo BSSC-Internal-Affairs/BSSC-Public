@@ -18,9 +18,9 @@ const LABEL: Record<TaskStatus, string> = { todo: "To do", progress: "In progres
 const PHASE: Record<TaskPhase, string> = { before: "Before event", after: "After event" };
 
 // To-do list of one division, split in Before event / After event. Document items need an attached file or link before they can be Done.
-export function DivisionTasks({ eventId, eventName, committeeId, tasks, canUpdate, canEdit, locked, reload, start = "", end = "", senderName = "", senderRole = "" }: {
+export function DivisionTasks({ eventId, eventName, committeeId, tasks, canUpdate, canEdit, locked, reload, start = "", end = "", dates, senderName = "", senderRole = "" }: {
   eventId: string; eventName: string; committeeId: string; tasks: EventTask[]; canUpdate: boolean; canEdit: boolean; locked: boolean;
-  reload: () => Promise<void>; start?: string; end?: string; senderName?: string; senderRole?: string;
+  reload: () => Promise<void>; start?: string; end?: string; dates?: string[]; senderName?: string; senderRole?: string;
 }) {
   const [phase, setPhase] = useState<TaskPhase>("before");
   const [guideId, setGuideId] = useState("");
@@ -177,7 +177,7 @@ export function DivisionTasks({ eventId, eventName, committeeId, tasks, canUpdat
       {(() => {
         const g = mine.find((t) => t.id === guideId);
         return g && g.directTo ? (
-          <EmailGuide task={g} to={g.directTo} eventName={eventName} start={start} end={end} senderName={senderName} senderRole={senderRole}
+          <EmailGuide task={g} to={g.directTo} eventName={eventName} start={start} end={end} dates={dates} senderName={senderName} senderRole={senderRole}
             canMark={writable(g)} busy={busy === g.id} onMark={(done) => run(g.id, () => updateTask(eventId, g.id, { status: done ? "done" : "todo" }))} onClose={() => setGuideId("")} />
         ) : null;
       })()}

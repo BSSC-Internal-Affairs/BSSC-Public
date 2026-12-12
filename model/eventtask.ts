@@ -20,6 +20,10 @@ export type EventTask = {
   owner: string;
   deadline: string; // YYYY-MM-DD or ""
   approveBy: string;
+  // Days from the event day (anchor start/end) when the deadline is relative; null for a fixed date.
+  anchor?: string;
+  offset?: number | null;
+  approveOffset?: number | null;
   // Event-level paperwork: doc = document to prepare, send = ticket to EXCOM, forward = EXCOM sends to SSO BSQ, manual = other step.
   step: "" | "doc" | "send" | "forward" | "manual";
   helpers: string[]; // pm, secretary, treasurer, division:<name>

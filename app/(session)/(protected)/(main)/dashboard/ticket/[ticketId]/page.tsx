@@ -2,9 +2,14 @@
 
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { ChevronLeft, FileText, Paperclip, Send, X } from "lucide-react";
+import { ChevronLeft, FileText, Mail, Paperclip, Send, X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { fmtDate } from "@/lib/demo";
+import { useDemo } from "@/context/demo.context";
+import { EmailGuide } from "@/components/protected/event/email-guide";
+import { fetchEvent } from "@/service/event.service";
+import { toRow } from "@/lib/event-utils";
+import { EventTask } from "@/model/eventtask";
 import { Badge, Btn, Card, Page } from "@/components/protected/demo/ui";
 import { RichEditor } from "@/components/protected/ticket/rich-editor";
 import { RichDescription } from "@/components/protected/ticket/rich-description";
@@ -36,6 +41,13 @@ function Chip({ file, onOpen, onRemove }: { file: RequestFile; onOpen: () => voi
   );
 }
 
+// Ticket titles are often already "Permohonan Approval <what> - <event>"; the email guide adds those parts itself.
+function guideTitle(title: string, eventName: string): string {
+  let s = title.trim().replace(/^Permohonan Approval\s+/i, "");
+  if (eventName && s.toLowerCase().endsWith(` - ${eventName}`.toLowerCase())) s = s.slice(0, s.length - eventName.length - 3).trim();
+  return s || title;
+}
+
 export default function TicketDetailPage() {
   const { ticketId } = useParams<{ ticketId: string }>();
   const [view, setView] = useState<RequestView | null>(null);
@@ -49,6 +61,13 @@ export default function TicketDetailPage() {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
   const [preview, setPreview] = useState<RequestFile | null>(null);
+  const { has, profile } = useDemo();
+  // After Team Design Revision approves a design, the event team emails it on to SSO: a guide opens a Gmail draft.
+  const [guide, setGuide] = useState<{ start: string; end: string; dates: string[] } | null>(null);
+  async function openGuide(eventId: string) {
+    const ev = await fetchEvent(eventId).then(toRow).catch(() => null);
+    setGuide({ start: ev?.start ?? "", end: ev?.end ?? "", dates: ev?.dates ?? [] });
+  }
 
   const load = useCallback(async () => {
     try {
@@ -85,6 +104,8 @@ export default function TicketDetailPage() {
   const can = (a: string) => actions.includes(a);
   const draft = t.status === "draft";
   const canEditFiles = access.owner && can("edit");
+  const lastApprove = [...messages].reverse().find((m) => m.kind === "approve")?.id;
+  const canMailSso = t.recipient === "design-revision" && t.status === "approved" && t.kind === "event" && !!t.eventId && (access.owner || has("ticket.review_all"));
   const sentTo = t.recipient === "excom" ? "Excom" : t.recipient === "design-revision" ? "Team Design Revision" : `${t.divisionName || "Division"} Manager or Vice Manager`;
 
   // Draft actions: the description is the first message, so a draft is submitted straight from the description card.
@@ -185,6 +206,12 @@ export default function TicketDetailPage() {
                     {d && <div className="flex items-center gap-1.5 text-[13px] text-slate-500">Decision: <Badge tone={d.tone}>{d.label}</Badge></div>}
                     {m.kind === "submit" && !m.body && <p className="text-sm text-slate-500">Sent the ticket for review.</p>}
                     {m.body && <p className="text-sm leading-[19px] whitespace-pre-wrap text-slate-700">{m.body}</p>}
+                    {canMailSso && m.id === lastApprove && (
+                      <div className="flex flex-col gap-2 rounded-lg border border-dashed border-bssc-purple/40 bg-[#F8F5FC] px-3.5 py-3">
+                        <p className="text-[13px] text-slate-700">Approved by Team Design Revision. Next step: email this design to SSO.</p>
+                        <div><Btn variant="primary" onClick={() => void openGuide(t.eventId)}><Mail className="size-4" />Email guide for SSO</Btn></div>
+                      </div>
+                    )}
                     {files.some((f) => f.messageId === m.id) && (
                       <div className="flex flex-wrap gap-2">
                         {files.filter((f) => f.messageId === m.id).map((f) => <Chip key={f.id} file={f} onOpen={() => setPreview(f)} />)}
@@ -260,6 +287,13 @@ export default function TicketDetailPage() {
           )}
         </div>
       </div>
+      {guide && (
+        <EmailGuide
+          task={{ title: guideTitle(t.title, t.eventName), status: "todo", files: files.map((f) => ({ id: f.id, kind: "file" as const, name: f.name, contentType: f.contentType, size: f.size, uploader: "", createdAt: f.createdAt })) }}
+          to="SSO" eventName={t.eventName} start={guide.start} end={guide.end} dates={guide.dates}
+          senderName={profile?.fullname ?? ""} senderRole={profile?.title || profile?.role || ""}
+          canMark={false} busy={false} onMark={() => undefined} onClose={() => setGuide(null)} />
+      )}
       {preview && <FilePreview ticketId={t.id} file={preview} onClose={() => setPreview(null)} onDownload={() => void downloadRequestFile(t.id, preview).catch((e) => setError(requestError(e, "Download failed.")))} />}
     </Page>
   );

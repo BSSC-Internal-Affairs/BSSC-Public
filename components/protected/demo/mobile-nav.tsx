@@ -65,7 +65,7 @@ export function MobileNav() {
   return (
     <>
       <header className="fixed inset-x-0 top-0 z-40 flex h-[calc(3.5rem+env(safe-area-inset-top))] items-center gap-2.5 border-b border-slate-200 bg-white/95 px-4 pt-[env(safe-area-inset-top)] backdrop-blur lg:hidden">
-        <Link href="/dashboard" aria-label="BSSC dashboard" className="shrink-0">
+        <Link prefetch={false} href="/dashboard" aria-label="BSSC dashboard" className="shrink-0">
           <Image src="/images/Logo_BSSC-Puzzle_Transparent.png" alt="BSSC" width={32} height={32} className="size-8 object-contain" />
         </Link>
         <p className="min-w-0 flex-1 truncate text-[17px] font-semibold text-slate-900">{title}</p>
@@ -77,7 +77,7 @@ export function MobileNav() {
             const active = isActivePath(path, t.href);
             const Icon = t.icon;
             return (
-              <Link key={t.href} href={t.href} aria-current={active ? "page" : undefined} className={cn(tab, active ? "text-bssc-purple" : "text-slate-500")}>
+              <Link prefetch={false} key={t.href} href={t.href} aria-current={active ? "page" : undefined} className={cn(tab, active ? "text-bssc-purple" : "text-slate-500")}>
                 <span className={cn("flex h-7 w-12 items-center justify-center rounded-full transition-colors", active && "bg-[#F3EEF9]")}><Icon className="size-[22px]" /></span>
                 {t.label}
               </Link>
@@ -106,7 +106,7 @@ export function MobileNav() {
       <Sheet open={openKind === "me"} onClose={close}>
         {user && (
           <div className="flex flex-col gap-1 px-4 pb-2">
-            <Link href="/dashboard/profile" onClick={close} className="flex items-center gap-3 rounded-xl border border-slate-200 p-3 active:bg-slate-50">
+            <Link prefetch={false} href="/dashboard/profile" onClick={close} className="flex items-center gap-3 rounded-xl border border-slate-200 p-3 active:bg-slate-50">
               <Avatar name={user.name} size={44} />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-semibold text-slate-900">{user.name}</span>
@@ -123,7 +123,7 @@ export function MobileNav() {
                     const Icon = l.icon;
                     const active = isActivePath(path, l.href);
                     return (
-                      <Link key={l.href} href={l.href} onClick={close}
+                      <Link prefetch={false} key={l.href} href={l.href} onClick={close}
                         className={cn("flex h-12 items-center gap-3 border-t border-slate-100 px-3.5 text-sm font-medium first:border-t-0 active:bg-slate-50", active ? "bg-[#F3EEF9] text-bssc-purple" : "text-slate-700")}>
                         <Icon className="size-[18px] shrink-0" /><span className="min-w-0 flex-1 truncate">{l.label}</span>
                         <ChevronRight className="size-4 shrink-0 text-slate-300" />

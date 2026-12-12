@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
+import { shiftWorkdays } from "@/lib/demo";
 import { Badge, Card } from "@/components/protected/demo/ui";
 import { EventTask } from "@/model/eventtask";
 import { cn } from "@/lib/utils";
@@ -34,15 +36,27 @@ export function LiveTimeline({ tasks, start, end, isExcom, onOpenTasks }: {
   const base = tasks
     .filter((t) => !t.optional && !!t.deadline && !(t.linked && t.committeeId) && (t.step !== "forward" || isExcom));
 
-  type Row = { key: string; task: EventTask; date: string; title: string; approval: boolean };
+  type Row = { key: string; task: EventTask; date: string; title: string; approval: boolean; h: string };
+  // "All days" counts calendar days; "Workdays" skips Sundays and national holidays (like the proposal table below).
+  // Deadlines that go to SSO never fall on a Sunday in either view; EXCOM deadlines may.
+  const [mode, setMode] = useState<"all" | "work">("all");
+  const place = (t: EventTask, date: string, offset: number | null | undefined): { date: string; h: string } => {
+    const anchor = t.phase === "after" || t.anchor === "end" ? end : start;
+    if (mode === "work" && offset != null && anchor) {
+      return { date: shiftWorkdays(anchor, offset), h: offset === 0 ? "H" : offset < 0 ? `H${offset}` : `H+${offset}` };
+    }
+    return { date, h: hMark(date, t.phase, start, end) };
+  };
   const rows: Row[] = [];
   for (const t of base) {
     const label = t.step === "forward" ? t.title : t.step === "send" ? `${t.group ? `${t.group}: ` : ""}Sent to EXCOM` : t.title;
-    rows.push({ key: t.id, task: t, date: t.deadline, title: label, approval: false });
+    const due = place(t, t.deadline, t.offset);
+    rows.push({ key: t.id, task: t, date: due.date, h: due.h, title: label, approval: false });
     // Send / forward / approval steps also have the day the approval is expected ("Approved by EXCOM", "Approved by SSO BSQ", ...).
     if (t.approveBy && (t.step === "send" || t.step === "forward" || t.step === "manual")) {
       const by = t.step === "send" ? "EXCOM" : TARGET[t.target] ?? t.target;
-      rows.push({ key: `${t.id}:approved`, task: t, date: t.approveBy, title: `${t.group ? `${t.group}: ` : ""}Approved by ${by}`, approval: true });
+      const ok = place(t, t.approveBy, t.approveOffset);
+      rows.push({ key: `${t.id}:approved`, task: t, date: ok.date, h: ok.h, title: `${t.group ? `${t.group}: ` : ""}Approved by ${by}`, approval: true });
     }
   }
   rows.sort((a, b) => a.date.localeCompare(b.date) || Number(a.approval) - Number(b.approval) || a.title.localeCompare(b.title));
@@ -74,7 +88,15 @@ export function LiveTimeline({ tasks, start, end, isExcom, onOpenTasks }: {
       <div className="flex flex-wrap items-center justify-between gap-2 px-5 pt-4 pb-3">
         <div>
           <div className="text-sm font-semibold text-slate-900">Live schedule</div>
-          <p className="mt-0.5 text-[13px] text-slate-500">Every dated to-do of this event, counted from the event day (H = {fmt(start)}). This list updates as tasks change.</p>
+          <p className="mt-0.5 text-[13px] text-slate-500">Every dated to-do of this event, counted from the event day (H = {fmt(start)}). {mode === "work" ? "Workdays skip Sundays and national holidays." : "All days counts every calendar day; deadlines to SSO are moved off Sundays, EXCOM deadlines can be any day."} This list updates as tasks change.</p>
+        </div>
+        <div className="flex items-center gap-2">
+          <div role="tablist" aria-label="Count days" className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5">
+            {([["all", "All days"], ["work", "Workdays"]] as const).map(([k, label]) => (
+              <button key={k} type="button" role="tab" aria-selected={mode === k} onClick={() => setMode(k)}
+                className={cn("rounded-md px-3 py-1 text-[13px] font-medium", mode === k ? "bg-white text-bssc-purple shadow-sm" : "text-slate-500 hover:text-slate-800")}>{label}</button>
+            ))}
+          </div>
         </div>
         {onOpenTasks && <button type="button" onClick={onOpenTasks} className="text-[13px] font-medium text-bssc-purple hover:underline">Open tasks</button>}
       </div>
@@ -90,7 +112,7 @@ export function LiveTimeline({ tasks, start, end, isExcom, onOpenTasks }: {
               const k = r.approval ? { label: "Approval", tone: "purple" as const } : KIND[t.step] ?? { label: t.committeeId ? "Division" : "Task", tone: "slate" as const };
               return (
                 <tr key={r.key} className={cn("border-t border-slate-200", i === firstUpcoming && "border-t-2 border-t-bssc-purple")}>
-                  <td className="px-5 py-2.5 font-semibold whitespace-nowrap text-slate-900">{hMark(r.date, t.phase, start, end)}</td>
+                  <td className="px-5 py-2.5 font-semibold whitespace-nowrap text-slate-900">{r.h}</td>
                   <td className="px-5 py-2.5 whitespace-nowrap text-slate-600">{fmt(r.date)}</td>
                   <td className="px-5 py-2.5 text-slate-900">
                     <div className="flex flex-wrap items-center gap-1.5">

@@ -6,6 +6,7 @@ import { apiErrorMessage, apiErrorStatus } from "@/lib/api-error";
 import { org } from "@/lib/demo";
 import { setAccessToken } from "@/lib/token-store";
 import { updateOwnProfile, updatePassword } from "@/service/auth.service";
+import { PushSettings } from "@/components/protected/demo/push-settings";
 import { Avatar, Badge, Btn, Card, Field, Page, PageHeader, inputCls } from "@/components/protected/demo/ui";
 
 export default function ProfilePage() {
@@ -87,6 +88,8 @@ export default function ProfilePage() {
               {infoMsg && <span className="text-sm text-slate-500" role="status">{infoMsg}</span>}
             </div>
           </Card>
+
+          <PushSettings />
 
           <Card className="p-4 sm:p-6">
             <h2 className="mb-4 text-base font-semibold text-slate-900">Change password</h2>

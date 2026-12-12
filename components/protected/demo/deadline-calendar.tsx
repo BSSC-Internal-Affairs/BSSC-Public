@@ -233,7 +233,7 @@ export function DeadlineCalendar({
                       : fmtDate(c.date)
                   }
                   className={cn(
-                    "flex h-11 flex-col items-center justify-center gap-[3px] rounded-lg transition",
+                    "relative flex h-11 items-center justify-center rounded-lg transition",
                     selected
                       ? "bg-[#F3EEF9] ring-1 ring-bssc-purple"
                       : "hover:bg-slate-50",
@@ -253,7 +253,7 @@ export function DeadlineCalendar({
                   >
                     {c.day}
                   </span>
-                  <span className="flex h-[5px] gap-[3px]">
+                  <span className="absolute bottom-[3px] left-1/2 flex h-[5px] -translate-x-1/2 gap-[3px]">
                     {colors.map((col) => (
                       <span key={col} className="size-[5px] rounded-full" style={{ background: col }} />
                     ))}

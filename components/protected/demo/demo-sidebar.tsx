@@ -62,7 +62,7 @@ export function isActivePath(path: string, href: string) {
 function Item({ link, active }: { link: NavLink; active: boolean }) {
   const Icon = link.icon;
   return (
-    <Link href={link.href} className={cn("flex h-[38px] items-center gap-3 rounded-lg px-3 text-sm font-medium transition",
+    <Link prefetch={false} href={link.href} className={cn("flex h-[38px] items-center gap-3 rounded-lg px-3 text-sm font-medium transition",
       active ? "bg-[#F3EEF9] text-bssc-purple" : "text-slate-500 hover:bg-slate-50 hover:text-slate-900")}>
       <Icon className="size-[18px]" />{link.label}
     </Link>
@@ -82,7 +82,7 @@ export function DemoSidebar() {
   return (
     <aside className="hidden w-60 shrink-0 border-r border-slate-200/70 bg-white lg:block">
       <div className="sticky top-0 flex h-screen flex-col px-4 pt-6 pb-5">
-        <Link href="/dashboard" className="flex items-center gap-2.5 px-2 pt-1 pb-5">
+        <Link prefetch={false} href="/dashboard" className="flex items-center gap-2.5 px-2 pt-1 pb-5">
           <Image src="/images/Logo_BSSC-Puzzle_Transparent.png" alt="BSSC" width={44} height={44} className="size-11 object-contain" />
           <span className="text-base font-bold text-slate-900">BSSC</span>
         </Link>
@@ -97,7 +97,7 @@ export function DemoSidebar() {
 
         {user && (
           <div className="mt-2 flex items-center gap-2.5 px-3">
-            <Link href="/dashboard/profile" title="Profile" className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg py-1 hover:bg-slate-50">
+            <Link prefetch={false} href="/dashboard/profile" title="Profile" className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg py-1 hover:bg-slate-50">
               <Avatar name={user.name} size={36} />
               <div className="min-w-0 flex-1">
                 <div className="truncate text-[13px] font-semibold text-slate-900">{user.name}</div>
