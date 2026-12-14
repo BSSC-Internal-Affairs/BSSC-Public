@@ -42,7 +42,7 @@ const generalSans = localFont({
 });
 
 // viewportFit "cover" lets the mobile nav sit under the iPhone home bar using env(safe-area-inset-*).
-export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#593883" };
 
 export const metadata: Metadata = {
   title: "BSSC - Binus Square Student Committee",
