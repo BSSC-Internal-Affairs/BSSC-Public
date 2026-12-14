@@ -130,7 +130,8 @@ function EventDetail() {
   };
   const keyOf = (team: string) => `${ev.id}:${team}`;
   const membersOf = (team: string) => teamMembers[keyOf(team)] ?? [];
-  const total = ev.teams.reduce((n, t) => n + membersOf(t).length, 0);
+  // PM, Secretary and Treasurer count as members too; someone in several divisions counts once.
+  const total = new Set([...ev.teams.flatMap((t) => membersOf(t).map((m) => m.name)), ev.leadership.pm, ev.leadership.secretary, ev.leadership.treasurer].filter(Boolean)).size;
   const isCoord = (team: string) => !!user && membersOf(team).some((m) => m.role === "Coordinator" && (m.userId === user.id || m.name === user.name));
   const paperEdit = canManage || ev.teams.some((t) => isCoord(t));
   const committeeOf = (team: string) => committees.find((c) => c.name === TEAM_NAME[team]);
