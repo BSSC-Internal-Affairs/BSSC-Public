@@ -48,9 +48,9 @@ export default function DashboardPage() {
       .catch(() => setStats({}));
   }, []);
   const excom = has("ticket.review_all") || has("ticket.review_division") || designer;
-  // EXCOM: documents EXCOM has to send on to SSO BSQ, with their deadlines.
+  // Event Secretary / PM / Treasurer: approved documents to email to SSO BSQ, with their deadlines.
   const [forwards, setForwards] = useState<ForwardItem[]>([]);
-  const canForward = has("event.manage");
+  const canForward = has("event.view");
   useEffect(() => {
     if (!canForward) return;
     listForwards().then(setForwards).catch(() => setForwards([]));
@@ -75,6 +75,46 @@ export default function DashboardPage() {
   const greeting = hour === null ? "Hello" : hour < 4 ? "Good evening" : hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
   const firstName = (user?.name ?? "").trim().split(/\s+/)[0];
   const initials = (user?.name ?? "AD").split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase();
+
+  // Emailing approved documents to SSO BSQ / TFI is the event Secretary's job (PM and Treasurer too): the server only lists their own events.
+  const forwardsCard = !canForward || forwards.length === 0 ? null : (() => {
+                const dayDiff = (dl: string) => Math.round((new Date(`${dl}T00:00:00`).getTime() - new Date(new Date().toDateString()).getTime()) / 86_400_000);
+                // To-do order: ready to send (most urgent first), then sent and waiting, then blocked by an earlier approval.
+                const rank = (f: ForwardItem) => (f.status === "progress" ? 1 : f.ready ? 0 : 2);
+                const todo = [...forwards].sort((a, b) => rank(a) - rank(b) || (a.deadline || "9999").localeCompare(b.deadline || "9999"));
+                const toSend = forwards.filter((f) => f.ready && f.status === "todo").length;
+                return (
+                  <Card className="overflow-hidden">
+                    <CardHead title="Send to SSO" count={forwards.length ? `${toSend} to send` : undefined} action={<ViewAll href="/dashboard/event" />} />
+                    {todo.slice(0, 8).map((f) => {
+                      const days = f.deadline ? dayDiff(f.deadline) : null;
+                      const to = f.target === "tfi" ? "TFI" : "SSO BSQ";
+                      const late = days !== null && days < 0 && f.status === "todo" && f.ready;
+                      return (
+                        <Link key={f.taskId} href={`/dashboard/event/${f.eventId}?tab=Tasks`} className={cn("flex items-center gap-3 border-t border-slate-200 px-5 py-3.5 hover:bg-slate-50", !f.ready && f.status === "todo" && "opacity-60")}>
+                          <span className={cn("flex size-5 shrink-0 items-center justify-center rounded-md border", f.status === "progress" ? "border-[#F4B344] bg-[#FDF1D8]" : f.ready ? "border-bssc-purple bg-white" : "border-slate-300 bg-slate-50")} aria-hidden>
+                            {f.status === "progress" && <span className="size-1.5 rounded-full bg-[#9A6410]" />}
+                          </span>
+                          <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                            <span className="truncate text-sm font-semibold text-slate-900">Send {f.group} to {to}</span>
+                            <span className="truncate text-[13px] text-slate-500">
+                              {f.eventName} · {f.status === "progress" ? `sent, waiting for ${to} approval` : f.ready ? "ready to send" : "waiting for earlier approval"}
+                            </span>
+                          </div>
+                          {f.deadline && (
+                            <span className={cn("shrink-0 text-right text-xs", late ? "font-medium text-red-600" : "text-slate-500")}>
+                              {new Date(`${f.deadline}T00:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
+                              {days !== null && f.status === "todo" && <><br />{days < 0 ? `${-days}d late` : days === 0 ? "today" : `in ${days}d`}</>}
+                            </span>
+                          )}
+                        </Link>
+                      );
+                    })}
+                    {forwards.length > 8 && <Link href="/dashboard/event" className="block border-t border-slate-200 px-5 py-3 text-[13px] font-medium text-bssc-purple hover:bg-slate-50">+{forwards.length - 8} more to-dos</Link>}
+                    {forwards.length === 0 && <p className="border-t border-slate-200 px-5 py-4 text-sm text-slate-500">All clear. Nothing to send to SSO BSQ or TFI.</p>}
+                  </Card>
+                );
+              })();
 
   return (
     <Page>
@@ -117,44 +157,7 @@ export default function DashboardPage() {
                 ))}
                 {queue.length === 0 && <p className="border-t border-slate-200 px-5 py-4 text-sm text-slate-500">Nothing is waiting for your review.</p>}
               </Card>
-              {canForward && (() => {
-                const dayDiff = (dl: string) => Math.round((new Date(`${dl}T00:00:00`).getTime() - new Date(new Date().toDateString()).getTime()) / 86_400_000);
-                // To-do order: ready to send (most urgent first), then sent and waiting, then blocked by an earlier approval.
-                const rank = (f: ForwardItem) => (f.status === "progress" ? 1 : f.ready ? 0 : 2);
-                const todo = [...forwards].sort((a, b) => rank(a) - rank(b) || (a.deadline || "9999").localeCompare(b.deadline || "9999"));
-                const toSend = forwards.filter((f) => f.ready && f.status === "todo").length;
-                return (
-                  <Card className="overflow-hidden">
-                    <CardHead title="EXCOM to-do" count={forwards.length ? `${toSend} to send` : undefined} action={<ViewAll href="/dashboard/event" />} />
-                    {todo.slice(0, 8).map((f) => {
-                      const days = f.deadline ? dayDiff(f.deadline) : null;
-                      const to = f.target === "tfi" ? "TFI" : "SSO BSQ";
-                      const late = days !== null && days < 0 && f.status === "todo" && f.ready;
-                      return (
-                        <Link key={f.taskId} href={`/dashboard/event/${f.eventId}?tab=EXCOM`} className={cn("flex items-center gap-3 border-t border-slate-200 px-5 py-3.5 hover:bg-slate-50", !f.ready && f.status === "todo" && "opacity-60")}>
-                          <span className={cn("flex size-5 shrink-0 items-center justify-center rounded-md border", f.status === "progress" ? "border-[#F4B344] bg-[#FDF1D8]" : f.ready ? "border-bssc-purple bg-white" : "border-slate-300 bg-slate-50")} aria-hidden>
-                            {f.status === "progress" && <span className="size-1.5 rounded-full bg-[#9A6410]" />}
-                          </span>
-                          <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                            <span className="truncate text-sm font-semibold text-slate-900">Send {f.group} to {to}</span>
-                            <span className="truncate text-[13px] text-slate-500">
-                              {f.eventName} · {f.status === "progress" ? `sent, waiting for ${to} approval` : f.ready ? "ready to send" : "waiting for earlier approval"}
-                            </span>
-                          </div>
-                          {f.deadline && (
-                            <span className={cn("shrink-0 text-right text-xs", late ? "font-medium text-red-600" : "text-slate-500")}>
-                              {new Date(`${f.deadline}T00:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
-                              {days !== null && f.status === "todo" && <><br />{days < 0 ? `${-days}d late` : days === 0 ? "today" : `in ${days}d`}</>}
-                            </span>
-                          )}
-                        </Link>
-                      );
-                    })}
-                    {forwards.length > 8 && <Link href="/dashboard/event" className="block border-t border-slate-200 px-5 py-3 text-[13px] font-medium text-bssc-purple hover:bg-slate-50">+{forwards.length - 8} more to-dos</Link>}
-                    {forwards.length === 0 && <p className="border-t border-slate-200 px-5 py-4 text-sm text-slate-500">All clear. Nothing for EXCOM to send to SSO BSQ or TFI.</p>}
-                  </Card>
-                );
-              })()}
+              {forwardsCard}
               <Card className="overflow-hidden">
                 <CardHead title="Active events" count={`${active.length} active`} action={<ViewAll href="/dashboard/event" />} />
                 {active.slice(0, 5).map((e) => (
@@ -172,6 +175,7 @@ export default function DashboardPage() {
             </>
           ) : (
             <>
+              {forwardsCard}
               <Card className="overflow-hidden">
                 <CardHead title="Recent messages" action={<ViewAll href="/dashboard/ticket" />} />
                 {replies?.map((m) => (

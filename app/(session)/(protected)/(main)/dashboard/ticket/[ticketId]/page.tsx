@@ -61,9 +61,20 @@ export default function TicketDetailPage() {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
   const [preview, setPreview] = useState<RequestFile | null>(null);
-  const { has, profile } = useDemo();
+  const { profile, user } = useDemo();
   // After Team Design Revision approves a design, the event team emails it on to SSO: a guide opens a Gmail draft.
   const [guide, setGuide] = useState<{ start: string; end: string; dates: string[] } | null>(null);
+  // Emailing the approved design on to SSO is the event Secretary's job; the PM and Treasurer have the same access.
+  const [lead, setLead] = useState<{ is: boolean; role: string }>({ is: false, role: "" });
+  const tk = view?.ticket;
+  useEffect(() => {
+    if (!tk || tk.kind !== "event" || !tk.eventId || tk.recipient !== "design-revision" || tk.status !== "approved") return;
+    const me = user?.id ?? "";
+    fetchEvent(tk.eventId).then((ev) => {
+      const role = me && ev.secretary_id === me ? "Secretary" : me && ev.pm_id === me ? "Project Manager" : me && ev.treasurer_id === me ? "Treasurer" : "";
+      setLead({ is: !!role, role: role ? `${role} of ${ev.event_name}` : "" });
+    }).catch(() => setLead({ is: false, role: "" }));
+  }, [tk?.id, tk?.kind, tk?.eventId, tk?.recipient, tk?.status, user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   async function openGuide(eventId: string) {
     const ev = await fetchEvent(eventId).then(toRow).catch(() => null);
     setGuide({ start: ev?.start ?? "", end: ev?.end ?? "", dates: ev?.dates ?? [] });
@@ -105,7 +116,7 @@ export default function TicketDetailPage() {
   const draft = t.status === "draft";
   const canEditFiles = access.owner && can("edit");
   const lastApprove = [...messages].reverse().find((m) => m.kind === "approve")?.id;
-  const canMailSso = t.recipient === "design-revision" && t.status === "approved" && t.kind === "event" && !!t.eventId && (access.owner || has("ticket.review_all"));
+  const canMailSso = t.recipient === "design-revision" && t.status === "approved" && t.kind === "event" && !!t.eventId && (access.owner || lead.is);
   const sentTo = t.recipient === "excom" ? "Excom" : t.recipient === "design-revision" ? "Team Design Revision" : `${t.divisionName || "Division"} Manager or Vice Manager`;
 
   // Draft actions: the description is the first message, so a draft is submitted straight from the description card.
@@ -291,7 +302,7 @@ export default function TicketDetailPage() {
         <EmailGuide
           task={{ title: guideTitle(t.title, t.eventName), status: "todo", files: files.map((f) => ({ id: f.id, kind: "file" as const, name: f.name, contentType: f.contentType, size: f.size, uploader: "", createdAt: f.createdAt })) }}
           to="SSO" eventName={t.eventName} start={guide.start} end={guide.end} dates={guide.dates}
-          senderName={profile?.fullname ?? ""} senderRole={profile?.title || profile?.role || ""}
+          senderName={profile?.fullname ?? ""} senderRole={lead.role || profile?.title || profile?.role || ""}
           canMark={false} busy={false} onMark={() => undefined} onClose={() => setGuide(null)} />
       )}
       {preview && <FilePreview ticketId={t.id} file={preview} onClose={() => setPreview(null)} onDownload={() => void downloadRequestFile(t.id, preview).catch((e) => setError(requestError(e, "Download failed.")))} />}

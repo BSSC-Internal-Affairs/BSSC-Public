@@ -25,10 +25,9 @@ import { guidelineLines, TemplateLinks } from "@/components/protected/library/li
 import { useLibrary } from "@/components/protected/library/use-library";
 import { EventFiles } from "@/components/protected/event/event-files";
 import { DayOfTab } from "@/components/protected/event/dayof-tab";
-import { ExcomTodo } from "@/components/protected/event/excom-todo";
 import { Badge, Btn, Card, Field, EventBadge, Page, Pills, inputCls } from "@/components/protected/demo/ui";
 
-const TABS = ["Divisions", "Tasks", "Tickets", "Paperworks", "Timeline", "Day-of", "About", "Files", "EXCOM"] as const;
+const TABS = ["Divisions", "Tasks", "Tickets", "Paperworks", "Timeline", "Day-of", "About", "Files"] as const;
 type Tab = (typeof TABS)[number];
 const Label = ({ children }: { children: React.ReactNode }) => <div className="text-[11px] leading-[13px] font-semibold text-slate-400 uppercase">{children}</div>;
 
@@ -50,7 +49,7 @@ function EventDetail() {
   const [directory, setDirectory] = useState<DirectoryPerson[]>([]);
   const [memberErr, setMemberErr] = useState("");
   const [pickRole, setPickRole] = useState(TEAM_ROLES[1]);
-  // ?tab=EXCOM (e.g. from the dashboard to-do) opens that tab straight away.
+  // ?tab=Tasks (e.g. from the dashboard) opens that tab straight away.
   const wanted = useSearchParams().get("tab");
   const [tab, setTab] = useState<Tab>(() => (TABS as readonly string[]).includes(wanted ?? "") ? (wanted as Tab) : "Divisions");
   const [team, setTeam] = useState("");
@@ -94,7 +93,7 @@ function EventDetail() {
   // Paperworks and the event-level Tasks are only for the PM, Secretary, Treasurer and EXCOM.
   const paperAccess = real ? !!taskData?.access.event.update : can("event.manage");
   const paperTab = (t: Tab) => t === "Tasks" || t === "Paperworks";
-  // The EXCOM tab (to-do list) is only for EXCOM.
+  // EXCOM sees every division and the paperwork; it reviews the tickets directly from the ticket page.
   const excomAccess = real && has("ticket.review_all") && !!taskData?.access.manage;
   const canManage = can("event.update") || has("event.manage") || (!!user && ev.pmId === user.id);
   const idByName = (n: string) => directory.find((u) => u.fullname === n)?.userId ?? users.find((u) => u.name === n)?.id ?? "";
@@ -183,13 +182,13 @@ function EventDetail() {
   const tabLabel = (t: Tab) => (t === "Tickets" && evTickets.length ? `Tickets (${evTickets.length})` : t === "Files" && fileCount ? `Files (${fileCount})` : t);
 
   return (
-    <Page>
+    <Page className="gap-7 sm:gap-8">
       <Link href="/dashboard/event" className="flex w-fit items-center gap-1 text-[13px] font-medium text-slate-500 hover:text-slate-900">
         <ChevronLeft className="size-4" />All events
       </Link>
 
       {/* Header: what the event is, when, and who leads it */}
-      <Card className="flex flex-col gap-5 p-4 sm:p-6">
+      <Card className="flex flex-col gap-6 p-5 sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex min-w-0 flex-col gap-2">
             <div className="flex flex-wrap items-center gap-3">
@@ -211,11 +210,11 @@ function EventDetail() {
             </div>
           )}
         </div>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {leaders.map((l) => {
             const empty = !l.name || l.name === "Not assigned";
             return (
-              <div key={l.label} className="flex items-center gap-3 rounded-xl border border-slate-200 px-4 py-3">
+              <div key={l.label} className="flex items-center gap-3.5 rounded-xl border border-slate-200 px-5 py-4">
                 <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold", empty ? "border border-dashed border-slate-300 text-slate-400" : "bg-[#EDE7F6] text-[#593883]")}>
                   {empty ? <User className="size-4" /> : ini(l.name)}
                 </span>
@@ -226,7 +225,7 @@ function EventDetail() {
               </div>
             );
           })}
-          <div className="flex flex-col justify-center gap-2 rounded-xl border border-slate-200 px-4 py-3">
+          <div className="flex flex-col justify-center gap-2.5 rounded-xl border border-slate-200 px-5 py-4">
             <div className="flex items-center justify-between text-[11px] font-semibold tracking-wide text-slate-400 uppercase">
               <span>Preparation</span><span className="text-slate-600">{summaryOnly || !taskData ? "–" : `${pct}%`}</span>
             </div>
@@ -236,19 +235,41 @@ function EventDetail() {
         </div>
       </Card>
 
-      <Pills items={TABS.filter((t) => (paperAccess || !paperTab(t)) && (t !== "Day-of" || (real && !summaryOnly)) && (t !== "Files" || (real && !summaryOnly && !!taskData))).map((t) => ({ key: t, label: tabLabel(t), icon: t === "EXCOM" ? <Lock className="size-3.5" aria-label="EXCOM only" /> : undefined, disabled: t === "EXCOM" && !excomAccess, title: t === "EXCOM" ? (excomAccess ? undefined : "Only EXCOM can open this tab") : undefined }))} value={tab} onChange={setTab} />
+      {(() => {
+        // Nine tabs were too many: related ones are grouped.
+        const show = (t: Tab) => (paperAccess || !paperTab(t)) && (t !== "Day-of" || (real && !summaryOnly)) && (t !== "Files" || (real && !summaryOnly && !!taskData));
+        const GROUPS: { key: string; kids: Tab[]; label: string }[] = [
+          { key: "Divisions", kids: ["Divisions"], label: "Divisions" },
+          { key: "Paperwork", kids: ["Tasks", "Timeline", "Paperworks"], label: "Paperwork" },
+          { key: "Day-of", kids: ["Day-of"], label: "Day-of plan" },
+          { key: "Files", kids: ["Files"], label: "Files" },
+          { key: "Tickets", kids: ["Tickets"], label: "Tickets" },
+          { key: "About", kids: ["About"], label: "About" },
+        ];
+        const SUB: Record<string, string> = { Tasks: "To-do", Timeline: "Schedule", Paperworks: "Guide" };
+        const groups = GROUPS.map((g) => ({ ...g, kids: g.kids.filter(show) })).filter((g) => g.kids.length);
+        const current = groups.find((g) => g.kids.includes(tab)) ?? groups[0];
+        return (
+          <div className="flex flex-col gap-3">
+            <Pills items={groups.map((g) => ({ key: g.key, label: g.key === "Paperwork" && g.kids.length === 1 ? "Schedule" : tabLabel(g.key as Tab) === g.key ? g.label : tabLabel(g.key as Tab) }))} value={current?.key ?? ""} onChange={(k) => { const g = groups.find((x) => x.key === k); if (g) setTab(g.kids[0]); }} />
+            {current && current.kids.length > 1 && (
+              <Pills items={current.kids.map((k) => ({ key: k, label: SUB[k] ?? k }))} value={tab} onChange={setTab} />
+            )}
+          </div>
+        );
+      })()}
 
       {tab === "Divisions" && (
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-6">
           {/* Step 1: pick a division */}
-          <div className="grid gap-3 md:grid-cols-3">
+          <div className="grid gap-4 md:grid-cols-3">
             {ev.teams.map((t) => {
               const active = t === division;
               const before = tasksOf(t, "before"), after = tasksOf(t, "after");
               const lock = lockedDiv(t);
               return (
                 <button key={t} type="button" onClick={() => { setTeam(t); setManaging(null); setPick(""); }}
-                  className={cn("flex flex-col gap-2 rounded-xl border bg-white px-4 py-3.5 text-left transition", active ? "border-bssc-purple ring-2 ring-bssc-purple/15" : "border-slate-200 hover:border-slate-300")}>
+                  className={cn("flex flex-col gap-3 rounded-xl border bg-white px-5 py-5 text-left transition", active ? "border-bssc-purple ring-2 ring-bssc-purple/15" : "border-slate-200 hover:border-slate-300")}>
                   <div className="flex items-center justify-between gap-2">
                     <span className={cn("font-semibold", active ? "text-bssc-purple" : "text-slate-900")}>{TEAM_NAME[t]}</span>
                     {lock ? <Lock className="size-4 text-slate-400" aria-label="Locked" /> : <span className="text-xs text-slate-500">{summaryOnly ? "" : `${membersOf(t).length} members`}</span>}
@@ -277,7 +298,7 @@ function EventDetail() {
             const acc = c && taskData?.access.committees[c.committeeId];
             return (
               <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
-                <Card className="flex flex-col gap-3 p-5">
+                <Card className="flex flex-col gap-4 p-6 sm:p-7">
                   <div className="flex items-baseline justify-between gap-2">
                     <h2 className="text-lg font-bold text-slate-900">{TEAM_NAME[division]} to-do</h2>
                     <span className="text-xs text-slate-400">Documents need a file or link before they can be marked Done</span>
@@ -300,8 +321,8 @@ function EventDetail() {
                   })}
                 </Card>
 
-                <div className="flex flex-col gap-4">
-                  <Card className="flex flex-col gap-3 p-5">
+                <div className="flex flex-col gap-6">
+                  <Card className="flex flex-col gap-4 p-6">
                     <div className="flex items-center justify-between">
                       <Label>Members</Label>
                       {!summaryOnly && canManage && ev.status !== "cancelled" && (
@@ -385,7 +406,7 @@ function EventDetail() {
       {tab === "Tasks" && paperAccess && (summaryOnly ? <Card className="p-5 text-sm text-slate-400">Only members of this event can see its submissions.</Card>
         : !taskData ? <Card className="p-5 text-sm text-slate-400">{real ? "Loading submissions..." : "Submissions are available for saved events."}</Card>
         : <EventSubmissions eventId={ev.id} eventName={ev.title} tasks={taskData.tasks} start={ev.dates?.[0] ?? ev.start} end={ev.dates?.[ev.dates.length - 1] ?? ev.end}
-            canEdit={taskData.access.event.edit} isExcom={taskData.access.manage}
+            canEdit={taskData.access.event.edit} dates={ev.dates} senderName={myName} senderRole={senderRole}
             locked={ev.status === "cancelled"} reload={reloadTasks} />)}
       {tab === "Tickets" && (
         <Card><ul className="divide-y divide-slate-100 p-2">
@@ -393,8 +414,6 @@ function EventDetail() {
           {!evTickets.length && <li className="px-3 py-3 text-sm text-slate-500">No tickets yet.</li>}
         </ul></Card>
       )}
-      {tab === "EXCOM" && excomAccess && !taskData && <Card className="p-5 text-sm text-slate-400">Loading EXCOM to-dos...</Card>}
-      {tab === "EXCOM" && excomAccess && taskData && <ExcomTodo eventId={ev.id} tasks={taskData.tasks} start={ev.dates?.[0] ?? ev.start} end={ev.dates?.[ev.dates.length - 1] ?? ev.end} locked={ev.status === "cancelled"} reload={reloadTasks} />}
       {tab === "Paperworks" && paperAccess && <Paperworks ev={ev} onOpenTasks={() => setTab("Tasks")} />}
       {tab === "Timeline" && <Timeline ev={ev} canEdit={paperEdit} canReview={can("ticket.review")} tasks={paperAccess && !summaryOnly ? taskData?.tasks : undefined} isExcom={excomAccess} onOpenTasks={() => setTab("Tasks")} />}
       {tab === "Day-of" && real && !summaryOnly && <DayOfTab eventId={ev.id} eventName={ev.title} dates={ev.dates ?? []} committees={committees.map((c) => ({ id: c.committeeId, name: c.name }))} myId={user?.id ?? ""} locked={ev.status === "cancelled"} />}

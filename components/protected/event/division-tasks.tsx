@@ -121,14 +121,14 @@ export function DivisionTasks({ eventId, eventName, committeeId, tasks, canUpdat
     const missing = t.slots?.length ? slotMiss > 0 : t.needsFile && t.files.length === 0;
     return (
               <div key={t.id} className="flex flex-col">
-                <div className="flex items-start gap-2.5 border-b border-slate-100 py-2.5">
+                <div className="flex items-start gap-3 border-b border-slate-100 py-4">
                   <button type="button" disabled={!writable(t) || busy === t.id} onClick={() => toggle(t)} aria-label={`Status: ${LABEL[t.status]}`} title={`${LABEL[t.status]}${writable(t) ? (t.status === "progress" && t.needsFile && t.files.length === 0 ? " (click to reset; add a file or link to finish)" : " (click to change)") : ""}`}
                     className={cn("mt-0.5 flex size-[18px] shrink-0 items-center justify-center rounded-full border-2 text-white",
                       t.status === "done" ? "border-[#6E8F19] bg-[#6E8F19]" : t.status === "progress" ? "border-[#F4B344]" : "border-slate-300", !writable(t) && "cursor-default")}>
                     {t.status === "done" && <span className="text-[10px] leading-none">✓</span>}
                     {t.status === "progress" && <span className="size-2 rounded-full bg-[#F4B344]" />}
                   </button>
-                  <div className="flex min-w-0 flex-1 flex-col gap-1">
+                  <div className="flex min-w-0 flex-1 flex-col gap-1.5">
                     <div className="flex flex-wrap items-center gap-1.5">
                       <span className={cn("text-sm", t.status === "done" ? "text-slate-400 line-through" : "text-slate-900")}>{t.title.replace(/\s*\(optional\)\s*$/i, "")}</span>
                       {t.needsFile && <Badge tone={missing ? "yellow" : "green"}>{t.slots?.length ? (missing ? `${slotMiss} link${slotMiss === 1 ? "" : "s"} missing` : "Links complete") : missing ? (t.linkOnly ? "Link required" : "File required") : (t.linkOnly ? "Link added" : "File attached")}</Badge>}
@@ -153,7 +153,7 @@ export function DivisionTasks({ eventId, eventName, committeeId, tasks, canUpdat
   };
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4">
       <Pills items={(["before", "after"] as TaskPhase[]).map((p) => ({ key: p, label: `${PHASE[p]} · ${progress(p)}` }))} value={phase} onChange={setPhase} />
       {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700">{error}</p>}
       <div className="flex flex-col">
@@ -161,7 +161,7 @@ export function DivisionTasks({ eventId, eventName, committeeId, tasks, canUpdat
         {optionalItems.length > 0 && (
           <div className="mt-4 rounded-xl border border-dashed border-slate-300">
             <button type="button" onClick={() => setShowOptional({ ...showOptional, [phase]: !optionalOpen })} aria-expanded={optionalOpen}
-              className="flex w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left">
+              className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left">
               <span>
                 <span className="text-sm font-medium text-slate-700">Optional · {optionalItems.length}</span>
                 <span className="block text-xs text-slate-400">Only if this event needs them. Not counted in the progress.</span>

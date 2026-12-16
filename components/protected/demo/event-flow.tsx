@@ -83,9 +83,9 @@ function RouteTable({ title, rows }: { title: string; rows: [string, string, str
 
 const FLOW = [
   ["Prepare", "Upload each document in the Tasks tab. Only the people listed can upload it."],
-  ["Send to EXCOM", "When the mandatory documents are in, the PM, Secretary or Treasurer presses Send to EXCOM. A draft ticket opens with the documents attached and a ready-made request letter; review it, then submit it from the ticket."],
-  ["EXCOM review", "EXCOM approves the ticket or asks for a revision. Follow up from the ticket."],
-  ["EXCOM forwards", "After approval EXCOM sends it on to SOA and SSO BSQ before the deadline. Only EXCOM sees this step in Tasks."],
+  ["Send to EXCOM BSSC", "When the mandatory documents are in, the Secretary presses Send to EXCOM BSSC (the PM and Treasurer can do it too). A draft ticket opens with the documents attached and a ready-made request letter; review it, then submit it from the ticket."],
+  ["EXCOM BSSC review", "EXCOM BSSC approves the ticket or asks for a revision. Follow up from the ticket."],
+  ["Secretary sends to SSO", "After approval the event Secretary emails it on to SOA and SSO BSQ before the deadline, using the Email guide in the Tasks tab (the PM and Treasurer have the same access). EXCOM BSSC does not send it."],
 ] as const;
 
 export function Paperworks({ ev, onOpenTasks }: { ev: DemoEvent; onOpenTasks?: () => void }) {
@@ -141,7 +141,7 @@ export function Paperworks({ ev, onOpenTasks }: { ev: DemoEvent; onOpenTasks?: (
             </li>
           ))}
         </ol>
-        {ev.kind === "social" && <p className="rounded-lg bg-[#F9F6FD] px-3.5 py-2.5 text-[13px] text-slate-700"><b className="font-semibold">TFI (social events):</b> the Project Manager, Secretary or Treasurer sends the proposal to TFI by email, with {BSSC} in cc. This is not a task and EXCOM does not send it.</p>}
+        {ev.kind === "social" && <p className="rounded-lg bg-[#F9F6FD] px-3.5 py-2.5 text-[13px] text-slate-700"><b className="font-semibold">TFI (social events):</b> the Project Manager, Secretary or Treasurer sends the proposal to TFI by email, with {BSSC} in cc. This is not a task and EXCOM BSSC does not send it.</p>}
         <p className="text-[13px] font-medium text-red-600">Keep all proof of transactions throughout the event: they are attached to the paperwork.</p>
       </Card>
       <div className="flex flex-col gap-3">

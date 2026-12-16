@@ -21,8 +21,8 @@ export function hMark(deadline: string, phase: EventTask["phase"], start: string
 const TARGET: Record<string, string> = { excom: "EXCOM", "sso-bsq": "SSO BSQ", tfi: "TFI", "design-team": "Design Revision Team", "design-revision": "Team Design Revision", soa: "SOA" };
 const KIND: Record<string, { label: string; tone: "slate" | "purple" | "violet" | "yellow" }> = {
   doc: { label: "Document", tone: "slate" },
-  send: { label: "Send to EXCOM", tone: "yellow" },
-  forward: { label: "EXCOM sends", tone: "violet" },
+  send: { label: "Send to EXCOM BSSC", tone: "yellow" },
+  forward: { label: "Secretary sends", tone: "violet" },
   manual: { label: "Approval", tone: "purple" },
 };
 
@@ -39,12 +39,12 @@ export function LiveTimeline({ tasks, start, end, isExcom, onOpenTasks }: {
   const place = (t: EventTask, date: string): { date: string; h: string } => ({ date, h: hMark(date, t.phase, start, end) });
   const rows: Row[] = [];
   for (const t of base) {
-    const label = t.step === "forward" ? t.title : t.step === "send" ? `${t.group ? `${t.group}: ` : ""}Sent to EXCOM` : t.title;
+    const label = t.step === "forward" ? t.title : t.step === "send" ? `${t.group ? `${t.group}: ` : ""}Sent to EXCOM BSSC` : t.title;
     const due = place(t, t.deadline);
     rows.push({ key: t.id, task: t, date: due.date, h: due.h, title: label, approval: false });
     // Send / forward / approval steps also have the day the approval is expected ("Approved by EXCOM", "Approved by SSO BSQ", ...).
     if (t.approveBy && (t.step === "send" || t.step === "forward" || t.step === "manual")) {
-      const by = t.step === "send" ? "EXCOM" : TARGET[t.target] ?? t.target;
+      const by = t.step === "send" ? "EXCOM BSSC" : TARGET[t.target] ?? t.target;
       const ok = place(t, t.approveBy);
       rows.push({ key: `${t.id}:approved`, task: t, date: ok.date, h: ok.h, title: `${t.group ? `${t.group}: ` : ""}Approved by ${by}`, approval: true });
     }

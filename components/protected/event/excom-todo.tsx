@@ -19,8 +19,7 @@ const byDate = (a: EventTask, b: EventTask) => (a.deadline || "9999").localeComp
 
 type Item = { task: EventTask; kind: "review" | "forward"; ready: boolean };
 
-// EXCOM only: everything EXCOM still has to do for one event, as a checklist.
-// "review" = a ticket sent to EXCOM that waits for a decision; "forward" = a document EXCOM sends on to SSO BSQ / TFI.
+// EXCOM BSSC only: the tickets of one event that wait for its decision, as a checklist.
 export function ExcomTodo({ eventId, tasks, start, end, locked, reload }: { eventId: string; tasks: EventTask[]; start: string; end: string; locked: boolean; reload: () => Promise<void> }) {
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
@@ -31,7 +30,8 @@ export function ExcomTodo({ eventId, tasks, start, end, locked, reload }: { even
   for (const t of all) {
     if (t.optional) continue;
     if (t.step === "send" && t.requestStatus === "submitted") items.push({ task: t, kind: "review", ready: true });
-    if (t.step === "forward") {
+    // Sending to SSO BSQ / TFI is done by the event Secretary (PM and Treasurer too) in the Tasks tab, not by EXCOM.
+    if (false as boolean && t.step === "forward") {
       const send = all.find((x) => x.step === "send" && groupName(x) === groupName(t));
       const ready = (send ? send.status === "done" : true) && !all.some((x) => x.step === "forward" && groupName(x) === groupName(t) && x.id !== t.id && byDate(x, t) < 0 && x.status !== "done");
       items.push({ task: t, kind: "forward", ready });
